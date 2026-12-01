@@ -336,15 +336,53 @@ textarea:focus {
   padding: 24px
 }
 
+.saved-item-actions {
+  gap: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: row;
+}
+
+.saved-tab {
+  transition: 0.3s;
+}
+
 .modal-close {
   float: left;
   background: var(--card2);
   color: var(--text);
-  border: 0;
+  border: 2px solid transparent;
   border-radius: 8px;
   width: 38px;
   height: 38px;
-  font-size: 1.5rem
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transition: 0.1s;
+}
+
+.modal-close:hover {
+  border: 2px solid var(--red);
+}
+
+.remove-saved-btn {
+  color: transparent;
+  transition: 0.3s;
+}
+
+.remove-saved-btn:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.saved-items-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 11px;
 }
 
 @media(prefers-reduced-motion:reduce) {
