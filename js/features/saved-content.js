@@ -7,8 +7,9 @@
   const ARTICLES_KEY = 'valhan-saved-articles-v1';
   const EXERCISES_KEY = 'valhan-saved-exercises-v1';
 
-  const lang = () => window.ValhanLang?.() || 'ar';
-  const t = (ar, en) => lang() === 'ar' ? ar : en;
+  const lang = () => window.ValhanLang?.() || document.documentElement.lang || 'ar';
+  const t = (ar, en) => (lang() === 'ar' ? ar : en);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function readStore(key) {
     try {
@@ -31,6 +32,10 @@
   }
 
   function toast(msg) {
+    if (window.ValhanToast) {
+      window.ValhanToast(msg);
+      return;
+    }
     let el = document.getElementById('toast');
     if (!el) {
       el = document.createElement('div');
@@ -46,8 +51,41 @@
     el._savedToastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
+  function formatSlugFallback(slug) {
+    return String(slug || '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, c => c.toUpperCase())
+      .trim() || t('عنصر محفوظ', 'Saved item');
+  }
+
+  function resolveMuscleLabel(ex) {
+    if (window.ValhanMuscleLabel) return window.ValhanMuscleLabel(ex);
+    return String(ex?.muscle || ex?.legacy?.muscle || '');
+  }
+
+  function resolveEquipmentLabel(ex) {
+    const raw = ex.equipmentId || ex.equipment || ex.legacy?.equipment || '';
+    if (!raw) return '';
+    const eqList = window.ValhanEquipment || [];
+    const found = eqList.find(q => q.id === raw || q.key === raw || (q.name?.en || '').toLowerCase() === String(raw).toLowerCase());
+    if (found) return lang() === 'ar' ? (found.name?.ar || found.ar || raw) : (found.name?.en || found.en || raw);
+    return String(raw);
+  }
+
+  const FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="14" fill="#1a1a21"/><g fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"><line x1="34" y1="60" x2="86" y2="60"/><rect x="24" y="44" width="12" height="32" rx="4"/><rect x="84" y="44" width="12" height="32" rx="4"/></g></svg>'
+  );
+
+  function resolveExerciseImage(ex, root) {
+    if (window.ValhanExerciseImage) {
+      const url = window.ValhanExerciseImage(ex.id);
+      if (url) return url;
+    }
+    if (ex.image) return `${root}/assets/images/exercises/${ex.image}`;
+    return window.ValhanExercisePlaceholder || FALLBACK_SVG;
+  }
+
   const SavedHub = {
-    // Articles
     getSavedArticles() {
       return readStore(ARTICLES_KEY);
     },
@@ -61,15 +99,18 @@
       }
       const data = readStore(ARTICLES_KEY);
       let isNowSaved = false;
-      if (data[slug]) { delete data[slug]; }
-      else { data[slug] = { savedAt: Date.now() }; isNowSaved = true; }
+      if (data[slug]) {
+        delete data[slug];
+      } else {
+        data[slug] = { savedAt: Date.now() };
+        isNowSaved = true;
+      }
       if (!writeStore(ARTICLES_KEY, data)) return Boolean(!isNowSaved);
       toast(isNowSaved ? t('تم حفظ المقال بنجاح', 'Article saved successfully') : t('تمت إزالة المقال من المحفوظات', 'Article removed from saved'));
       SavedHub.updateUI();
       return isNowSaved;
     },
 
-    // Exercises
     getSavedExercises() {
       return readStore(EXERCISES_KEY);
     },
@@ -83,8 +124,12 @@
       }
       const data = readStore(EXERCISES_KEY);
       let isNowSaved = false;
-      if (data[id]) { delete data[id]; }
-      else { data[id] = { savedAt: Date.now() }; isNowSaved = true; }
+      if (data[id]) {
+        delete data[id];
+      } else {
+        data[id] = { savedAt: Date.now() };
+        isNowSaved = true;
+      }
       if (!writeStore(EXERCISES_KEY, data)) return Boolean(!isNowSaved);
       toast(isNowSaved ? t('تم حفظ التمرين بنجاح', 'Exercise saved successfully') : t('تمت إزالة التمرين من المحفوظات', 'Exercise removed from saved'));
       SavedHub.updateUI();
@@ -97,7 +142,6 @@
       return { articles, exercises, total: articles + exercises };
     },
 
-    // Universal Drawer Modal HTML
     openDrawer(initialTab = 'articles') {
       let modal = document.getElementById('saved-hub-modal');
       if (!modal) {
@@ -107,27 +151,35 @@
         document.body.appendChild(modal);
       }
 
+      const counts = SavedHub.getCounts();
+      const activeTab = initialTab === 'exercises' ? 'exercises' : 'articles';
+
       modal.innerHTML = `
         <div class="modal-box saved-hub-box" role="dialog" aria-modal="true" aria-labelledby="saved-hub-title">
           <div class="saved-hub-header">
             <div>
-              <span class="eyebrow"><i class="fa-solid fa-bookmark"></i> VALHAN SAVED</span>
-              <h2 id="saved-hub-title">${t('المحتوى المحفوظ', 'Saved Content')}</h2>
+              <span class="eyebrow"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> ${t('مكتبتك الشخصية', 'VALHAN SAVED')}</span>
+              <h2 id="saved-hub-title">${t('المحتوى المحفوظ', 'Saved Content')} <span class="muted" style="font-size:.95rem;font-weight:600;">(${counts.total})</span></h2>
             </div>
-            <button class="modal-close" id="close-saved-hub" aria-label="${t('إغلاق', 'Close')}">×</button>
+            <button type="button" class="modal-close" id="close-saved-hub" aria-label="${t('إغلاق', 'Close')}">×</button>
           </div>
 
-          <div class="saved-hub-tabs" role="tablist">
-            <button class="saved-tab ${initialTab === 'articles' ? 'active' : ''}" data-tab="articles" role="tab" aria-selected="${initialTab === 'articles'}">
-              <i class="fa-solid fa-book-open"></i>
-              <span>${t('المقالات المحفوظة', 'Saved Articles')}</span>
-              <span class="saved-count-pill" id="saved-articles-count">0</span>
-            </button>
-            <button class="saved-tab ${initialTab === 'exercises' ? 'active' : ''}" data-tab="exercises" role="tab" aria-selected="${initialTab === 'exercises'}">
-              <i class="fa-solid fa-dumbbell"></i>
-              <span>${t('التمارين المحفوظة', 'Saved Exercises')}</span>
-              <span class="saved-count-pill" id="saved-exercises-count">0</span>
-            </button>
+          <div class="saved-hub-toolbar">
+            <div class="saved-hub-tabs" role="tablist">
+              <button type="button" class="saved-tab ${activeTab === 'articles' ? 'active' : ''}" data-tab="articles" role="tab" aria-selected="${activeTab === 'articles'}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span>${t('المقالات', 'Articles')}</span>
+                <span class="saved-count-pill" id="saved-articles-count">${counts.articles}</span>
+              </button>
+              <button type="button" class="saved-tab ${activeTab === 'exercises' ? 'active' : ''}" data-tab="exercises" role="tab" aria-selected="${activeTab === 'exercises'}">
+                <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
+                <span>${t('التمارين', 'Exercises')}</span>
+                <span class="saved-count-pill" id="saved-exercises-count">${counts.exercises}</span>
+              </button>
+            </div>
+            <div style="flex:1; min-width:190px; max-width:280px;">
+              <input type="search" id="saved-hub-search" placeholder="${t('ابحث في المحفوظات...', 'Filter saved items...')}" aria-label="${t('ابحث في المحفوظات', 'Filter saved items')}">
+            </div>
           </div>
 
           <div class="saved-hub-content" id="saved-hub-content"></div>
@@ -135,154 +187,157 @@
 
       modal.classList.add('open');
 
-      const renderTab = tab => {
+      const renderTab = (tab, query = '') => {
+        const currentTab = tab || modal.querySelector('.saved-tab.active')?.dataset.tab || 'articles';
+        const q = (query || document.getElementById('saved-hub-search')?.value || '').trim().toLowerCase();
+
         modal.querySelectorAll('.saved-tab').forEach(b => {
-          const isActive = b.dataset.tab === tab;
+          const isActive = b.dataset.tab === currentTab;
           b.classList.toggle('active', isActive);
           b.setAttribute('aria-selected', String(isActive));
         });
 
-        const counts = SavedHub.getCounts();
-        document.getElementById('saved-articles-count').textContent = counts.articles;
-        document.getElementById('saved-exercises-count').textContent = counts.exercises;
+        const latestCounts = SavedHub.getCounts();
+        const titleEl = document.getElementById('saved-hub-title');
+        if (titleEl) {
+          titleEl.innerHTML = `${t('المحتوى المحفوظ', 'Saved Content')} <span class="muted" style="font-size:.95rem;font-weight:600;">(${latestCounts.total})</span>`;
+        }
+        const artCountEl = document.getElementById('saved-articles-count');
+        const exCountEl = document.getElementById('saved-exercises-count');
+        if (artCountEl) artCountEl.textContent = latestCounts.articles;
+        if (exCountEl) exCountEl.textContent = latestCounts.exercises;
 
         const content = document.getElementById('saved-hub-content');
+        if (!content) return;
         const root = document.body.dataset.root || '.';
 
-        if (tab === 'articles') {
+        if (currentTab === 'articles') {
           const savedData = SavedHub.getSavedArticles();
-          const slugs = Object.keys(savedData);
+          const slugs = Object.keys(savedData).sort((a, b) => (savedData[b]?.savedAt || 0) - (savedData[a]?.savedAt || 0));
           const allArticles = window.ValhanArticles?.list || [];
 
           if (!slugs.length) {
             content.innerHTML = `
               <div class="saved-empty-state">
-                <i class="fa-regular fa-bookmark"></i>
+                <i class="fa-regular fa-bookmark" aria-hidden="true"></i>
                 <h3>${t('لا توجد مقالات محفوظة بعد', 'No saved articles yet')}</h3>
-                <p class="muted">${t('يمكنك حفظ أي مقال من أكاديمية التدريب للرجوع إليه لاحقًا.', 'Bookmark articles from the Fitness Academy to review them anytime.')}</p>
-                <a class="btn btn-outline" href="${root}/pages/academy.html">${t('تصفح الأكاديمية', 'Browse Academy')}</a>
+                <p class="muted">${t('احفظ أي مقال من أكاديمية التدريب للوصول السريع إليه في أي وقت.', 'Bookmark articles from the Fitness Academy for quick access anytime.')}</p>
+                <a class="btn btn-primary" href="${root}/pages/academy.html">${t('تصفح الأكاديمية', 'Browse Academy')}</a>
               </div>`;
             return;
           }
 
-          content.innerHTML = `
-            <div class="saved-items-grid">
-              ${slugs.map(slug => {
-                const a = allArticles.find(item => item.slug === slug);
-                if (!a) {
-                  return `
-                    <div class="saved-item-card">
-                      <div class="saved-item-info">
-                        <h4><a href="${root}/pages/article.html?a=${encodeURIComponent(slug)}">${slug}</a></h4>
-                        <p class="muted" style="font-size:.84rem; margin:4px 0 0;">${t('قد يكون هذا المقال غير متاح حاليًا.', 'This article may no longer be available.')}</p>
-                      </div>
-                      <div class="saved-item-actions">
-                        <a class="btn btn-outline btn-sm" href="${root}/pages/article.html?a=${encodeURIComponent(slug)}">${t('فتح', 'Open')}</a>
-                        <button class="icon-btn remove-saved-btn" data-remove-article="${slug}" title="${t('حذف من المحفوظات', 'Remove')}">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      </div>
-                    </div>`;
-                }
-                return `
-                  <div class="saved-item-card">
-                    <div class="saved-item-info">
-                      <span class="tag" style="margin-bottom:6px;">${a.min} ${t('دقائق قراءة', 'min read')}</span>
-                      <h4><a href="${root}/pages/article.html?a=${encodeURIComponent(a.slug)}">${lang() === 'ar' ? a.title[0] : a.title[1]}</a></h4>
-                      <p class="muted" style="font-size:.84rem; margin:4px 0 0;">${lang() === 'ar' ? a.intro[0] : a.intro[1]}</p>
-                    </div>
-                    <div class="saved-item-actions">
-                      <a class="btn btn-outline btn-sm" href="${root}/pages/article.html?a=${encodeURIComponent(a.slug)}">${t('قراءة', 'Read')}</a>
-                      <button class="icon-btn remove-saved-btn" data-remove-article="${a.slug}" title="${t('حذف من المحفوظات', 'Remove')}">
-                        <i class="fa-solid fa-trash-can"></i>
-                      </button>
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>`;
+          const cards = slugs.map(slug => {
+            const a = allArticles.find(item => item.slug === slug);
+            const title = a ? (lang() === 'ar' ? a.title[0] : a.title[1]) : formatSlugFallback(slug);
+            const intro = a ? (lang() === 'ar' ? a.intro[0] : a.intro[1]) : t('قد يكون هذا المقال غير متاح في الفهرس الحالي.', 'This article may not be available in the current index.');
+            if (q && !title.toLowerCase().includes(q) && !intro.toLowerCase().includes(q)) return '';
+
+            return `
+              <article class="saved-item-card">
+                <div class="saved-item-info">
+                  ${a ? `<span class="tag" style="margin-bottom:8px;">${a.min} ${t('دقائق قراءة', 'min read')}</span>` : `<span class="tag" style="margin-bottom:8px;">${t('مقال', 'Article')}</span>`}
+                  <h4><a href="${root}/pages/article.html?a=${encodeURIComponent(slug)}">${esc(title)}</a></h4>
+                  <p class="saved-item-desc">${esc(intro)}</p>
+                </div>
+                <div class="saved-item-actions">
+                  <a class="btn btn-outline btn-sm" href="${root}/pages/article.html?a=${encodeURIComponent(slug)}">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <span>${t('قراءة المقال', 'Read Article')}</span>
+                  </a>
+                  <button type="button" class="icon-btn remove-saved-btn" data-remove-article="${esc(slug)}" aria-label="${t('حذف من المحفوظات', 'Remove from saved')}" title="${t('حذف من المحفوظات', 'Remove from saved')}">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </article>`;
+          }).filter(Boolean);
+
+          content.innerHTML = cards.length
+            ? `<div class="saved-items-grid">${cards.join('')}</div>`
+            : `<div class="saved-empty-state"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h3>${t('لا توجد نتائج مطابقة', 'No matching articles')}</h3><p class="muted">${t('جرّب كلمة بحث مختلفة.', 'Try a different search term.')}</p></div>`;
         } else {
-          // Exercises tab
           const savedData = SavedHub.getSavedExercises();
-          const ids = Object.keys(savedData);
+          const ids = Object.keys(savedData).sort((a, b) => (savedData[b]?.savedAt || 0) - (savedData[a]?.savedAt || 0));
           const allExercises = window.ValhanExercises || [];
 
           if (!ids.length) {
             content.innerHTML = `
               <div class="saved-empty-state">
-                <i class="fa-solid fa-dumbbell"></i>
+                <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
                 <h3>${t('لا توجد تمارين محفوظة بعد', 'No saved exercises yet')}</h3>
-                <p class="muted">${t('اضغط على رمز الإشارة المرجعية لأي تمرين في المكتبة لحفظه هنا.', 'Click the bookmark icon on any movement in the library to save it here.')}</p>
-                <a class="btn btn-outline" href="${root}/pages/exercises.html">${t('تصفح مكتبة التمارين', 'Browse Exercises')}</a>
+                <p class="muted">${t('اضغط على زر الحفظ في أي تمرين داخل المكتبة لإضافته هنا.', 'Click the bookmark button on any exercise in the library to save it here.')}</p>
+                <a class="btn btn-primary" href="${root}/pages/exercises.html">${t('تصفح مكتبة التمارين', 'Browse Exercises')}</a>
               </div>`;
             return;
           }
 
-          content.innerHTML = `
-            <div class="saved-items-grid">
-              ${ids.map(id => {
-                const e = allExercises.find(item => item.id === id);
-                if (!e) {
-                  return `
-                    <div class="saved-item-card">
-                      <div class="saved-item-info">
-                        <h4><a href="${root}/pages/exercises.html?exercise=${encodeURIComponent(id)}">${id}</a></h4>
-                        <p class="muted" style="font-size:.84rem; margin:4px 0 0;">${t('قد يكون هذا التمرين غير متاح حاليًا.', 'This exercise may no longer be available.')}</p>
-                      </div>
-                      <div class="saved-item-actions">
-                        <a class="btn btn-outline btn-sm" href="${root}/pages/exercises.html?exercise=${encodeURIComponent(id)}">${t('فتح', 'Open')}</a>
-                        <button class="icon-btn remove-saved-btn" data-remove-exercise="${id}" title="${t('حذف من المحفوظات', 'Remove')}">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      </div>
-                    </div>`;
-                }
-                const img = window.ValhanExerciseImage
-                  ? window.ValhanExerciseImage(e.id)
-                  : (e.image
-                    ? `${root}/assets/images/exercises/${e.image}`
-                    : (window.ValhanExercisePlaceholder || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#141518"/><g fill="none" stroke="#e63946" stroke-width="18" stroke-linecap="round"><line x1="210" y1="300" x2="390" y2="300"/><rect x="176" y="245" width="34" height="110" rx="8"/><rect x="390" y="245" width="34" height="110" rx="8"/></g></svg>')));
-                const name = lang() === 'ar' ? (e.name?.ar || e.legacyName || e.name) : (e.name?.en || e.legacyName || e.name);
-                return `
-                  <div class="saved-item-card">
-                    <div style="display:flex; gap:12px; align-items:center;">
-                      ${img ? `<img src="${img}" alt="${name}" style="width:54px; height:54px; border-radius:8px; object-fit:cover; background:#222;">` : ''}
-                      <div class="saved-item-info">
-                        <h4><a href="${root}/pages/exercises.html?exercise=${encodeURIComponent(e.id)}">${name}</a></h4>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                          <span class="tag">${e.muscle || e.legacy?.muscle || ''}</span>
-                          <span class="tag">${e.equipment || e.legacy?.equipment || ''}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="saved-item-actions">
-                      <a class="btn btn-outline btn-sm" href="${root}/pages/exercises.html?exercise=${encodeURIComponent(e.id)}">${t('التفاصيل', 'Details')}</a>
-                      <button class="icon-btn remove-saved-btn" data-remove-exercise="${e.id}" title="${t('حذف من المحفوظات', 'Remove')}">
-                        <i class="fa-solid fa-trash-can"></i>
-                      </button>
+          const cards = ids.map(id => {
+            const e = allExercises.find(item => item.id === id);
+            const title = e
+              ? (lang() === 'ar' ? (e.name?.ar || e.legacyName || e.name?.en) : (e.name?.en || e.legacyName || e.name?.ar))
+              : formatSlugFallback(id);
+            const muscle = e ? resolveMuscleLabel(e) : '';
+            const equipment = e ? resolveEquipmentLabel(e) : '';
+            if (q && !title.toLowerCase().includes(q) && !muscle.toLowerCase().includes(q) && !equipment.toLowerCase().includes(q)) return '';
+
+            const img = e ? resolveExerciseImage(e, root) : FALLBACK_SVG;
+
+            return `
+              <article class="saved-item-card">
+                <div class="saved-item-main">
+                  <img class="saved-item-thumb" src="${esc(img)}" alt="${esc(title)}" loading="lazy" onerror="this.src='${FALLBACK_SVG}'">
+                  <div class="saved-item-info">
+                    <h4><a href="${root}/pages/exercises.html?exercise=${encodeURIComponent(id)}">${esc(title)}</a></h4>
+                    <div class="saved-item-tags">
+                      ${muscle ? `<span class="tag">${esc(muscle)}</span>` : ''}
+                      ${equipment ? `<span class="tag">${esc(equipment)}</span>` : ''}
                     </div>
                   </div>
-                `;
-              }).join('')}
-            </div>`;
+                </div>
+                <div class="saved-item-actions">
+                  <a class="btn btn-outline btn-sm" href="${root}/pages/exercises.html?exercise=${encodeURIComponent(id)}">
+                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    <span>${t('عرض التمرين', 'View Exercise')}</span>
+                  </a>
+                  <button type="button" class="icon-btn remove-saved-btn" data-remove-exercise="${esc(id)}" aria-label="${t('حذف من المحفوظات', 'Remove from saved')}" title="${t('حذف من المحفوظات', 'Remove from saved')}">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </article>`;
+          }).filter(Boolean);
+
+          content.innerHTML = cards.length
+            ? `<div class="saved-items-grid">${cards.join('')}</div>`
+            : `<div class="saved-empty-state"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h3>${t('لا توجد نتائج مطابقة', 'No matching exercises')}</h3><p class="muted">${t('جرّب كلمة بحث مختلفة.', 'Try a different search term.')}</p></div>`;
         }
       };
 
-      renderTab(initialTab);
-
+      renderTab(activeTab);
       modal._renderSavedTab = renderTab;
+
+      const searchInput = document.getElementById('saved-hub-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => renderTab(null, searchInput.value));
+      }
+
       if (!modal.dataset.eventsBound) {
         modal.addEventListener('click', e => {
-          if (e.target.id === 'close-saved-hub' || e.target === modal) {
+          if (e.target.closest('#close-saved-hub') || e.target === modal) {
             modal.classList.remove('open');
+            return;
           }
 
           const tabBtn = e.target.closest('.saved-tab');
-          if (tabBtn) modal._renderSavedTab?.(tabBtn.dataset.tab);
+          if (tabBtn) {
+            modal._renderSavedTab?.(tabBtn.dataset.tab);
+            return;
+          }
 
           const removeArticle = e.target.closest('[data-remove-article]');
           if (removeArticle) {
             SavedHub.toggleArticle(removeArticle.dataset.removeArticle);
             modal._renderSavedTab?.('articles');
+            return;
           }
 
           const removeExercise = e.target.closest('[data-remove-exercise]');
@@ -291,12 +346,18 @@
             modal._renderSavedTab?.('exercises');
           }
         });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modal.classList.contains('open')) {
+            modal.classList.remove('open');
+          }
+        });
+
         modal.dataset.eventsBound = 'true';
       }
     },
 
     updateUI() {
-      // Sync bookmark buttons across page
       const savedArticles = SavedHub.getSavedArticles();
       document.querySelectorAll('[data-bookmark]').forEach(btn => {
         const slug = btn.dataset.bookmark;
@@ -306,9 +367,7 @@
         btn.setAttribute('aria-pressed', String(isSaved));
         btn.setAttribute('aria-label', isSaved ? t('إزالة من المحفوظات', 'Remove bookmark') : t('حفظ المقال', 'Save article'));
         const icon = btn.querySelector('i');
-        if (icon) {
-          icon.className = `fa-${isSaved ? 'solid' : 'regular'} fa-bookmark`;
-        }
+        if (icon) icon.className = `fa-${isSaved ? 'solid' : 'regular'} fa-bookmark`;
       });
 
       const savedExercises = SavedHub.getSavedExercises();
@@ -319,15 +378,14 @@
         btn.setAttribute('aria-pressed', String(isSaved));
         btn.setAttribute('aria-label', isSaved ? t('إزالة من المحفوظات', 'Remove bookmark') : t('حفظ التمرين', 'Save exercise'));
         const icon = btn.querySelector('i');
-        if (icon) {
-          icon.className = `fa-${isSaved ? 'solid' : 'regular'} fa-bookmark`;
-        }
+        if (icon) icon.className = `fa-${isSaved ? 'solid' : 'regular'} fa-bookmark`;
       });
 
-      // Update header indicator if present
       const hubBtn = document.getElementById('header-saved-btn');
       if (hubBtn) {
         const counts = SavedHub.getCounts();
+        hubBtn.setAttribute('aria-label', t('المحتوى المحفوظ', 'Saved content'));
+        hubBtn.title = t('المحتوى المحفوظ', 'Saved content');
         let badge = hubBtn.querySelector('.hub-count-badge');
         if (!badge) {
           badge = document.createElement('span');
@@ -360,7 +418,7 @@
     if (event.key !== ARTICLES_KEY && event.key !== EXERCISES_KEY) return;
     SavedHub.updateUI();
     const modal = document.getElementById('saved-hub-modal');
-    if (modal?.classList.contains('open')) modal._renderSavedTab?.(modal.querySelector('.saved-tab.active')?.dataset.tab || 'articles');
+    if (modal?.classList.contains('open')) modal._renderSavedTab?.();
   });
 
   window.addEventListener('valhan:saved-change', event => {
@@ -368,14 +426,22 @@
     if (key !== ARTICLES_KEY && key !== EXERCISES_KEY) return;
     SavedHub.updateUI();
     const modal = document.getElementById('saved-hub-modal');
-    if (modal?.classList.contains('open')) modal._renderSavedTab?.(modal.querySelector('.saved-tab.active')?.dataset.tab || 'articles');
+    if (modal?.classList.contains('open')) modal._renderSavedTab?.();
+  });
+
+  window.addEventListener('valhan:lang-change', () => {
+    SavedHub.updateUI();
+    const modal = document.getElementById('saved-hub-modal');
+    if (modal?.classList.contains('open')) {
+      const active = modal.querySelector('.saved-tab.active')?.dataset.tab || 'articles';
+      SavedHub.openDrawer(active);
+    }
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     ensureHeaderButton();
     SavedHub.updateUI();
 
-    // Global listener for exercise bookmarks
     document.addEventListener('click', e => {
       const articleBtn = e.target.closest('[data-bookmark]');
       if (articleBtn) {

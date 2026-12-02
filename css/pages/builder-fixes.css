@@ -1,4 +1,27 @@
-/* ===== Workout Builder: separated day cards ===== */
+/* ===== Workout Builder: toolbar & separated day cards ===== */
+.builder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.builder-toolbar > .field {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.builder-toolbar .menu-wrap {
+  position: relative;
+  flex: 0 1 auto;
+}
+
+.builder-toolbar .btn {
+  white-space: normal;
+  text-align: center;
+}
+
 #builder-days {
   display: grid;
   gap: 24px;
@@ -96,6 +119,97 @@
   opacity: 0;
   visibility: hidden;      /* keeps hidden inputs out of the tab order */
   transition: grid-template-rows .28s ease, padding-top .28s ease, opacity .22s ease, visibility 0s linear .28s;
+}
+
+/* ===== Builder Summary Bar ===== */
+.builder-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+}
+
+.builder-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.builder-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.builder-stat-pill i {
+  color: var(--accent-hover, var(--red2));
+}
+
+.builder-summary-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-empty-box {
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--muted);
+  margin: 10px 0;
+}
+
+.day-add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ===== Picker Muscle Filters ===== */
+.picker-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.picker-filter-chip {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 700;
+  transition: border-color var(--dur-fast, 150ms) ease, background-color var(--dur-fast, 150ms) ease, color var(--dur-fast, 150ms) ease;
+}
+
+.picker-filter-chip[aria-pressed="true"] {
+  background: var(--accent, var(--red));
+  border-color: var(--accent, var(--red));
+  color: var(--accent-contrast, #fff);
+}
+
+@media (hover: hover) {
+  .picker-filter-chip:not([aria-pressed="true"]):hover {
+    border-color: var(--accent, var(--red));
+    color: var(--text);
+  }
 }
 
 /* keep the exercise count visible while collapsed */

@@ -2615,3 +2615,280 @@ body.light {
 .exercise-head .reorder [data-action="pick"] { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding-inline:9px; white-space:nowrap; }
 .exercise-head .reorder [data-action="pick"] i { font-size:.9rem; }
 .exercise-head .reorder [data-action="pick"] span { font-size:.72rem; }
+
+/* ===== V2 Homepage: Hook Scene, Training Tools & What's New ===== */
+.hook-hero {
+  position: relative;
+  padding: clamp(56px, 8vw, 96px) 0;
+  background:
+    radial-gradient(ellipse 65% 55% at 85% 10%, var(--accent-soft, rgba(239, 68, 68, .14)), transparent 65%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.hook-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.hook-title {
+  font: 800 clamp(2.3rem, 5.4vw, 4.1rem)/1.08 var(--head);
+  margin: 12px 0 18px;
+  letter-spacing: -.01em;
+}
+
+.hook-title em {
+  font-style: normal;
+  color: var(--accent-hover, var(--red2));
+}
+
+.hook-desc {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 58ch;
+  margin-bottom: 26px;
+}
+
+.hook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hook-visual-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 22px);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 16px;
+  animation: hookReveal .45s var(--ease-standard, ease) both;
+}
+
+@keyframes hookReveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hook-visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hook-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font: 800 .78rem var(--head);
+  letter-spacing: 1.2px;
+}
+
+.hook-pillars {
+  display: grid;
+  gap: 12px;
+}
+
+.hook-pillar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.hook-pillar i {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm, 8px);
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.hook-pillar strong {
+  display: block;
+  font-size: .96rem;
+  margin-bottom: 2px;
+}
+
+.hook-pillar span {
+  display: block;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+@media (max-width: 920px) {
+  .hook-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Training Tools Cards (non-clickable containers with dedicated action buttons) */
+.feature-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .feature-grid-v2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .feature-grid-v2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature-v2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--radius, 16px);
+}
+
+.feature-v2-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feature-num {
+  font: 800 1.35rem var(--head);
+  color: var(--accent-hover);
+  letter-spacing: 1px;
+}
+
+.feature-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm, 8px);
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.feature-v2 h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.feature-v2 p {
+  margin: 0;
+  font-size: .92rem;
+  flex: 1;
+}
+
+.feature-v2-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* What's New Section */
+.wn-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.wn-filter-btn {
+  min-height: 40px;
+  padding: 7px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .88rem;
+  transition: border-color var(--dur-fast, 150ms) ease, background-color var(--dur-fast, 150ms) ease, color var(--dur-fast, 150ms) ease;
+}
+
+.wn-filter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+@media (hover: hover) {
+  .wn-filter-btn:not([aria-pressed="true"]):hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+}
+
+.wn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .wn-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .wn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+}
+
+.wn-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wn-card-meta time {
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+.wn-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.wn-card p {
+  margin: 0;
+  font-size: .9rem;
+  flex: 1;
+}
+
+.wn-card-action {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}

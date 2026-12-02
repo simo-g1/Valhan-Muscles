@@ -6,7 +6,7 @@
   const t = window.ValhanT;
   const lang = () => window.ValhanLang?.() || 'ar';
   const exName = ex => window.ValhanExerciseName?.(ex) || ex.legacyName || ex.name?.en || '';
-  const muscleName = ex => ex.muscle;
+  const muscleName = ex => (window.ValhanMuscleLabel ? window.ValhanMuscleLabel(ex) : ex.muscle);
 
   const PLACEHOLDER_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">' +
@@ -38,7 +38,7 @@
           <div class="body">
             <h3>${exName(exercise)}</h3>
             <p>${muscleName(exercise)} · ${exercise.equipment}</p>
-            <span class="tag">${t('التفاصيل والفيديوهات', 'Details & videos')} ←</span>
+            <span class="tag">${t('التفاصيل والفيديوهات ←', 'Details & videos →')}</span>
           </div>
         </a>
         <button type="button" class="bookmark-btn exercise-card-bookmark ${saved ? 'is-saved' : ''}" data-bookmark-exercise="${exercise.id}" aria-pressed="${saved}" aria-label="${t('حفظ التمرين', 'Save exercise')}">
@@ -83,9 +83,15 @@
       </div></section>`;
   };
 
-  function populateFilters(select, values, label) {
+  function populateFilters(select, values, label, isMuscle = false) {
+    const first = select.querySelector('option[value="all"]');
+    select.innerHTML = '';
+    if (first) select.appendChild(first);
     const unique = [...new Set(values)].sort((a, b) => a.localeCompare(b));
-    select.insertAdjacentHTML('beforeend', unique.map(value => `<option value="${value}">${value}</option>`).join(''));
+    select.insertAdjacentHTML('beforeend', unique.map(value => {
+      const text = isMuscle && window.ValhanMuscleLabel ? window.ValhanMuscleLabel(value) : value;
+      return `<option value="${value}">${text}</option>`;
+    }).join(''));
   }
 
   function init() {
@@ -99,8 +105,8 @@
     const empty = document.getElementById('ex-empty');
     if (!library || !detail || !grid || !search || !muscle || !equipment || !empty) return;
 
-    populateFilters(muscle, exercises.map(item => item.muscle));
-    populateFilters(equipment, exercises.map(item => item.equipment));
+    populateFilters(muscle, exercises.map(item => item.muscle), 'muscle', true);
+    populateFilters(equipment, exercises.map(item => item.equipment), 'equipment', false);
 
     const params = new URLSearchParams(location.search);
     const selected = params.get('exercise');
@@ -112,6 +118,10 @@
         detail.innerHTML = detailFor(exercise);
         document.title = `${exName(exercise)} | VALHAN MUSCLES`;
         window.ValhanSavedHub?.updateUI();
+        window.addEventListener('valhan:lang-change', () => {
+          detail.innerHTML = detailFor(exercise);
+          window.ValhanSavedHub?.updateUI();
+        });
         return;
       }
     }
@@ -119,7 +129,7 @@
     const draw = () => {
       const query = search.value.trim().toLowerCase();
       const filtered = exercises.filter(item =>
-        (exName(item).toLowerCase().includes(query) || item.legacyName.toLowerCase().includes(query) || item.muscle.toLowerCase().includes(query)) &&
+        (exName(item).toLowerCase().includes(query) || item.legacyName.toLowerCase().includes(query) || item.muscle.toLowerCase().includes(query) || muscleName(item).toLowerCase().includes(query)) &&
         (muscle.value === 'all' || item.muscle === muscle.value) &&
         (equipment.value === 'all' || item.equipment === equipment.value)
       );
@@ -130,6 +140,15 @@
     };
 
     [search, muscle, equipment].forEach(control => control.addEventListener('input', draw));
+    window.addEventListener('valhan:lang-change', () => {
+      const prevM = muscle.value;
+      const prevE = equipment.value;
+      populateFilters(muscle, exercises.map(item => item.muscle), 'muscle', true);
+      populateFilters(equipment, exercises.map(item => item.equipment), 'equipment', false);
+      muscle.value = prevM;
+      equipment.value = prevE;
+      draw();
+    });
     draw();
   }
 

@@ -46,17 +46,23 @@ html:lang(en) .brand {
 }
 
 .nav a {
-  padding: 9px 11px;
-  border-radius: 8px;
+  padding: 9px 6px;
+  border-radius: var(--radius-sm, 8px);
   color: var(--muted);
   font-weight: 700;
   font-size: .9rem
 }
 
-.nav a:hover,
+@media (hover: hover) {
+  .nav a:hover {
+    background: var(--card);
+    color: var(--text);
+  }
+}
+
 .nav a.active {
-  background: var(--card);
-  color: var(--red2)
+  background: var(--accent-soft, var(--card));
+  color: var(--accent-hover, var(--red2));
 }
 
 .head-actions {
@@ -67,12 +73,48 @@ html:lang(en) .brand {
 
 .icon-btn,
 .menu-btn {
-  width: 42px;
-  height: 42px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-sm, 9px);
   background: var(--card);
-  color: var(--text)
+  color: var(--text);
+  transition: border-color var(--dur-fast, 150ms) var(--ease-standard, ease), background-color var(--dur-fast, 150ms) var(--ease-standard, ease), color var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+
+@media (hover: hover) {
+
+  .icon-btn:hover,
+  .menu-btn:hover {
+    border-color: var(--accent, var(--red));
+    color: var(--accent-hover, var(--red2));
+  }
+}
+
+.header-saved-btn .hub-count-badge {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--accent, var(--red));
+  color: var(--accent-contrast, #fff);
+  font-size: .7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.header-saved-btn .hub-count-badge[hidden] {
+  display: none;
 }
 
 .menu-btn {

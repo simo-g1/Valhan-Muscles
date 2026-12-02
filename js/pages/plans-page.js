@@ -7,7 +7,8 @@
   const grid = document.getElementById('plans-grid');
   if (!grid) return;
 
-  grid.innerHTML = plans.map(plan => `
+  const renderPlans = () => {
+    grid.innerHTML = plans.map(plan => `
     <article class="card plan-card reveal">
       <span class="tag">${plan.level}</span>
       <h3>${t(plan.arabicName, plan.name)}</h3>
@@ -25,5 +26,8 @@
         </button>
       </div>
     </article>`).join('');
-  window.ValhanReveal?.();
+    window.ValhanReveal?.();
+  };
+  renderPlans();
+  window.addEventListener('valhan:lang-change', renderPlans);
 })();

@@ -228,10 +228,42 @@ ${dayHtml}
   // ---- Rendering ---------------------------------------------------------
   const collapseLabel = collapsed => collapsed ? T('توسيع اليوم', 'Expand day') : T('تصغير اليوم', 'Collapse day');
 
+  function renderSummary() {
+    const host = $('#builder-summary');
+    if (!host || !plan) return;
+    const totalDays = plan.days.length;
+    const restDays = plan.days.filter(d => d.rest).length;
+    const trainDays = totalDays - restDays;
+    const totalExercises = plan.days.reduce((sum, d) => sum + (d.rest ? 0 : (d.exercises?.length || 0)), 0);
+    const totalSets = plan.days.reduce((sum, d) => sum + (d.rest ? 0 : (d.exercises || []).reduce((s, x) => s + (+x.sets || 0), 0)), 0);
+
+    host.innerHTML = `
+      <div class="builder-summary-stats">
+        <span class="builder-stat-pill"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${trainDays} ${T('أيام تدريب', 'training days')}</span>
+        ${restDays ? `<span class="builder-stat-pill"><i class="fa-solid fa-bed" aria-hidden="true"></i> ${restDays} ${T('راحة', 'rest')}</span>` : ''}
+        <span class="builder-stat-pill"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> ${totalExercises} ${T('تمرين', 'exercises')}</span>
+        <span class="builder-stat-pill"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${totalSets} ${T('مجموعة عمل', 'working sets')}</span>
+      </div>
+      <div class="builder-summary-controls">
+        <button type="button" class="btn btn-quiet btn-sm" id="builder-expand-all">${T('توسيع الكل', 'Expand all')}</button>
+        <button type="button" class="btn btn-quiet btn-sm" id="builder-collapse-all">${T('تصغير الكل', 'Collapse all')}</button>
+      </div>`;
+
+    $('#builder-expand-all')?.addEventListener('click', () => {
+      collapsedDays.clear();
+      render();
+    });
+    $('#builder-collapse-all')?.addEventListener('click', () => {
+      plan.days.forEach(d => collapsedDays.add(d.uid));
+      render();
+    });
+  }
+
   function render() {
     const host = $('#builder-days');
     if (!host) return;
     ensureDayIds();
+    renderSummary();
     host.innerHTML = plan.days.map((d, di) => {
       const collapsed = collapsedDays.has(d.uid);
       return `
@@ -253,8 +285,11 @@ ${dayHtml}
             <label class="field day-note">${T('ملاحظات اليوم', 'Day notes')}<textarea class="day-notes" rows="2">${esc(d.notes)}</textarea></label>
             ${d.rest
               ? `<p class="rest-note">${T('يوم راحة: لا توجد تمارين. يمكنك حذفه أو تحريكه.', 'Rest day: no exercises. You can move or delete it.')}</p>`
-              : `${d.exercises.map((x, ei) => exercise(x, di, ei)).join('')}
-                 <button type="button" class="btn btn-outline" data-action="add-ex" style="margin-top:12px">＋ ${T('إضافة تمرين', 'Add exercise')}</button>`}
+              : `${d.exercises.length ? d.exercises.map((x, ei) => exercise(x, di, ei)).join('') : `<div class="day-empty-box">${T('لا توجد تمارين في هذا اليوم بعد. أضف تمريناً من المكتبة أو تمريناً مخصصاً.', 'No exercises in this day yet. Add one from the library or create a custom exercise.')}</div>`}
+                 <div class="day-add-actions">
+                   <button type="button" class="btn btn-primary btn-sm" data-action="pick-add"><i class="fa-solid fa-plus" aria-hidden="true"></i> ${T('إضافة من المكتبة', 'Add from library')}</button>
+                   <button type="button" class="btn btn-outline btn-sm" data-action="add-ex">＋ ${T('تمرين مخصص', 'Custom exercise')}</button>
+                 </div>`}
           </div>
         </div>
       </article>`;
@@ -271,7 +306,7 @@ ${dayHtml}
         <div class="exercise-head">
           <div class="picked">${img ? `<img src="${img}" alt="">` : ''}<span>${esc(x.name || T('اختر تمرينًا', 'Choose exercise'))}${x.type === 'muscle-focus' ? `<small class="focus-type">${T('تركيز عضلي — ليس تمرينًا محددًا', 'Muscle focus — not a specific exercise')}</small>` : ''}</span></div>
           <div class="reorder">
-            <button type="button" data-action="pick" aria-label="${T('تغيير التمرين', 'Change exercise')}"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>${T('لو عايز تغير التمرين', 'Change exercise')}</span></button>
+            <button type="button" data-action="pick" aria-label="${T('تغيير التمرين', 'Change exercise')}"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><span>${T('تغيير التمرين', 'Change exercise')}</span></button>
             <button type="button" data-action="up-ex" ${ei === 0 ? 'disabled' : ''} aria-label="${T('تحريك لأعلى', 'Move up')}">↑</button>
             <button type="button" data-action="down-ex" ${ei === n - 1 ? 'disabled' : ''} aria-label="${T('تحريك لأسفل', 'Move down')}">↓</button>
             <button type="button" class="remove-btn" data-action="remove-ex" aria-label="${T('حذف التمرين', 'Remove exercise')}">×</button>
@@ -283,6 +318,7 @@ ${dayHtml}
           <label>${T('التكرارات', 'Reps')}<input class="reps" value="${esc(x.reps)}"></label>
           <label>${T('مجموعات الإحماء', 'Warm-up sets')}<input class="warm" type="number" min="0" max="10" value="${x.warm}"></label>
           <label>${T('تكرارات الإحماء', 'Warm-up reps')}<input class="warm-reps" value="${esc(x.warmReps)}"></label>
+          <label>${T('الراحة', 'Rest')}<input class="rest-time" value="${esc(x.rest || '')}" placeholder="${T('مثال: 90 ث', 'e.g. 90s')}"></label>
         </div>
         <label class="field" style="margin-top:6px">${T('ملاحظات الأداء', 'Exercise notes')}<input class="notes" value="${esc(x.notes)}"></label>
       </div>`;
@@ -302,11 +338,13 @@ ${dayHtml}
         x.reps = row.querySelector('.reps').value;
         x.warm = +row.querySelector('.warm').value || 0;
         x.warmReps = row.querySelector('.warm-reps').value;
+        x.rest = row.querySelector('.rest-time')?.value || '';
         x.notes = row.querySelector('.notes').value;
       });
     });
-    plan.name = $('#builder-name').value;
+    plan.name = ($('#builder-name').value || '').trim() || 'My VALHAN Program';
     set(plan);
+    renderSummary();
   }
 
   function move(arr, from, to) {
@@ -315,20 +353,48 @@ ${dayHtml}
     arr.splice(to, 0, item);
   }
 
-  function openPicker(di, ei) {
-    pickTarget = { di, ei };
+  let activePickerMuscle = 'all';
+
+  function openPicker(di, ei, mode = 'replace') {
+    pickTarget = { di, ei, mode };
+    activePickerMuscle = 'all';
     $('#picker-modal').classList.add('open');
     $('#picker-search').value = '';
+    renderPickerFilters();
     pickerRender();
     $('#picker-search').focus();
   }
   const closePicker = () => $('#picker-modal')?.classList.remove('open');
 
+  function renderPickerFilters() {
+    const host = $('#picker-filters');
+    if (!host) return;
+    const muscles = [...new Set(exs().map(e => e.muscle).filter(Boolean))];
+    const mLabel = m => (window.ValhanMuscleLabel ? window.ValhanMuscleLabel(m) : m);
+    host.innerHTML = [
+      `<button type="button" class="picker-filter-chip" data-pick-muscle="all" aria-pressed="${activePickerMuscle === 'all'}">${T('الكل', 'All')}</button>`,
+      ...muscles.map(m => `<button type="button" class="picker-filter-chip" data-pick-muscle="${esc(m)}" aria-pressed="${activePickerMuscle === m}">${esc(mLabel(m))}</button>`)
+    ].join('');
+    host.onclick = e => {
+      const btn = e.target.closest('[data-pick-muscle]');
+      if (!btn) return;
+      activePickerMuscle = btn.dataset.pickMuscle;
+      renderPickerFilters();
+      pickerRender();
+    };
+  }
+
   function pickerRender() {
     const q = $('#picker-search').value.toLowerCase();
-    $('#picker-grid').innerHTML = exs()
-      .filter(e => exerciseName(e).toLowerCase().includes(q) || (e.legacyName || '').toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q))
-      .map(e => `<button type="button" class="picker-item" data-pick="${e.id}"><img src="${window.ValhanExerciseImage(e.id)}" alt="${esc(exerciseName(e))}"><span>${esc(exerciseName(e))}</span><small>${esc(e.muscle)}</small></button>`).join('');
+    const mLabel = m => (window.ValhanMuscleLabel ? window.ValhanMuscleLabel(m) : m);
+    const filtered = exs().filter(e => {
+      const matchMuscle = activePickerMuscle === 'all' || e.muscle === activePickerMuscle;
+      const matchQuery = !q || exerciseName(e).toLowerCase().includes(q) || (e.legacyName || '').toLowerCase().includes(q) || (e.muscle || '').toLowerCase().includes(q) || mLabel(e.muscle).toLowerCase().includes(q);
+      return matchMuscle && matchQuery;
+    });
+    $('#picker-grid').innerHTML = filtered.length
+      ? filtered.map(e => `<button type="button" class="picker-item" data-pick="${e.id}"><img src="${window.ValhanExerciseImage(e.id)}" alt="${esc(exerciseName(e))}"><span>${esc(exerciseName(e))}</span><small>${esc(mLabel(e.muscle))}</small></button>`).join('')
+      : `<div class="empty" style="grid-column:1/-1;">${T('لا توجد تمارين مطابقة للبحث.', 'No matching exercises found.')}</div>`;
   }
 
   const confirmReplace = () => !hasContent(plan) ||
@@ -437,7 +503,14 @@ ${dayHtml}
         render();
       }
     };
-    $('#export-pdf').onclick = () => { sync(); printPlan(plan); };
+    $('#export-pdf').onclick = () => {
+      sync();
+      if (!hasContent(plan)) {
+        toast(T('أضف تمريناً واحداً على الأقل قبل تصدير PDF.', 'Add at least one exercise before exporting PDF.'));
+        return;
+      }
+      printPlan(plan);
+    };
 
     const daysHost = $('#builder-days');
     daysHost.addEventListener('input', sync);
@@ -448,7 +521,6 @@ ${dayHtml}
       const di = +b.closest('.day-card').dataset.day, day = plan.days[di];
       const row = b.closest('.exercise-row'), ei = row ? +row.dataset.ex : -1, a = b.dataset.action;
       if (a === 'toggle-day') {
-        // toggled in place (no re-render) so the CSS transition runs and focus stays on the button
         const collapsed = !collapsedDays.has(day.uid);
         if (collapsed) collapsedDays.add(day.uid); else collapsedDays.delete(day.uid);
         const card = b.closest('.day-card');
@@ -457,12 +529,13 @@ ${dayHtml}
         b.setAttribute('aria-label', collapseLabel(collapsed));
         return;
       }
-      if (a === 'add-ex') day.exercises.push({ id: '', name: '', sets: 3, reps: '8-12', warm: 1, warmReps: '10', notes: '' });
+      if (a === 'pick-add') return openPicker(di, -1, 'add');
+      if (a === 'add-ex') day.exercises.push({ id: '', name: '', sets: 3, reps: '8-12', warm: 1, warmReps: '10', rest: '', notes: '' });
       if (a === 'remove-day' && plan.days.length > 1) plan.days.splice(di, 1);
       if (a === 'up-day' || a === 'down-day') move(plan.days, di, di + (a === 'up-day' ? -1 : 1));
       if (a === 'remove-ex') day.exercises.splice(ei, 1);
       if (a === 'up-ex' || a === 'down-ex') move(day.exercises, ei, ei + (a === 'up-ex' ? -1 : 1));
-      if (a === 'pick') return openPicker(di, ei);
+      if (a === 'pick') return openPicker(di, ei, 'replace');
       render();
     });
 
@@ -470,14 +543,27 @@ ${dayHtml}
     $('#picker-grid').onclick = e => {
       const b = e.target.closest('[data-pick]');
       if (!b || !pickTarget) return;
-      const ex = exs().find(x => x.id === b.dataset.pick), x = plan.days[pickTarget.di]?.exercises[pickTarget.ei];
-      if (ex && x) { x.id = ex.id; x.name = exerciseName(ex); x.type = 'exercise'; x.muscleId = null; x.notes = ''; }
+      const ex = exs().find(x => x.id === b.dataset.pick);
+      const day = plan.days[pickTarget.di];
+      if (ex && day) {
+        if (pickTarget.mode === 'add') {
+          day.exercises.push({ id: ex.id, name: exerciseName(ex), type: 'exercise', muscleId: null, sets: 3, reps: '8-12', warm: 1, warmReps: '10', rest: '', notes: '' });
+        } else {
+          const x = day.exercises[pickTarget.ei];
+          if (x) { x.id = ex.id; x.name = exerciseName(ex); x.type = 'exercise'; x.muscleId = null; x.notes = ''; }
+        }
+      }
       closePicker();
       render();
     };
     document.querySelectorAll('[data-close-modal]').forEach(b => { b.onclick = closePicker; });
     $('#picker-modal').addEventListener('click', e => { if (e.target.id === 'picker-modal') closePicker(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+
+    window.addEventListener('valhan:lang-change', () => {
+      setupMenu();
+      render();
+    });
 
     render();
   }

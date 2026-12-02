@@ -1,12 +1,13 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ar" dir="rtl">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0b0c">
+  <script src="./js/init-head.js"></script>
   <meta name="description" content="VALHAN MUSCLES — خطط تدريب ومكتبة تمارين لبناء قوتك بوعي.">
-
+  <link rel="icon" href="./assets/logos/logo.webp" type="image/webp">
   <!-- وسوم السوشيال ميديا (Open Graph) -->
   <meta property="og:title" content="دليل بناء العضلات والتمارين للمبتدئين">
   <meta property="og:description" content="جداول تمارين ونصائح تغذية عملية لبناء العضلات خطوة بخطوة.">
@@ -28,7 +29,8 @@
   <link rel="stylesheet" href="./css/pages/pages.css">
 </head>
 
-<body data-root="." data-page="home"><a class="skip-link" href="#main-content">تخطَّ إلى المحتوى</a>
+<body data-root="." data-page="home">
+  <a class="skip-link" href="#main-content">تخطَّ إلى المحتوى</a>
   <header id="site-header">
     <div class="container header-inner">
       <a class="brand" href="./index.html" aria-label="VALHAN MUSCLES - Home">
@@ -54,78 +56,218 @@
     </div>
   </header>
   <main id="main-content">
-
-    <section class="hero">
-      <div class="container hero-content">
-        <span class="eyebrow"><i class="fa-solid fa-fire"></i> TRAIN WITH PURPOSE</span>
-        <h1>BUILD YOUR <em>STRENGTH.</em><br />MASTER YOUR FITNESS.</h1>
-        <p><span
-            data-ar="منصة رياضية متكاملة تساعدك على اختيار وتقسيم جدولك التدريبي، وفهم زوايا التمارين، وضبط الحجم التدريبي"
-            data-en="A comprehensive fitness platform helping you organize workout splits, understand movements, and maintain verified weekly volume (88 weekly sets).">منصة
-            رياضية متكاملة تساعدك على اختيار وتقسيم جدولك التدريبي، وفهم زوايا التمارين، وضبط الحجم التدريبي</span> </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="./pages/workout-builder.html"><span data-ar="أنشئ خطتك الآن ←"
-              data-en="Build your plan ←">أنشئ خطتك الآن ←</span></a>
-          <a class="btn btn-outline" href="./pages/workout-plans.html"><span data-ar="اكتشف الجداول والخطط ←"
-              data-en="Explore plans ←">اكتشف الجداول والخطط ←</span></a>
-          <a class="btn btn-outline" href="./pages/our-team.html"
-            style="border-color: rgba(0,210,255,0.4); color: var(--text);">
-            <i class="fa-solid fa-users"></i> <span data-ar="فريق العمل" data-en="Our Team">فريق العمل</span>
-          </a>
+    <!-- Hook Scene Hero -->
+    <section class="hook-hero">
+      <div class="container hook-grid">
+        <div class="hook-copy">
+          <span class="eyebrow"><i class="fa-solid fa-fire" aria-hidden="true"></i> <span data-ar="تدرّب بوعي ومنهجية"
+              data-en="TRAIN WITH PURPOSE">تدرّب بوعي ومنهجية</span></span>
+          <h1 class="hook-title">
+            <span data-ar="ابنِ قوتك." data-en="BUILD YOUR STRENGTH.">ابنِ قوتك.</span>
+            <br>
+            <em data-ar="أتقن لياقتك." data-en="MASTER YOUR FITNESS.">أتقن لياقتك.</em>
+          </h1>
+          <p class="hook-desc"
+            data-ar="منصة رياضية متكاملة تجمع جداول التدريب، منشئ الخطط الذكي، مكتبة التمارين المصورة، وتشريح العضلات التفاعلي في تجربة واحدة واضحة."
+            data-en="A unified fitness platform combining structured workout plans, an interactive program builder, illustrated exercise guides, and muscle anatomy in one focused experience.">
+            منصة رياضية متكاملة تجمع جداول التدريب، منشئ الخطط الذكي، مكتبة التمارين المصورة، وتشريح العضلات التفاعلي في
+            تجربة واحدة واضحة.
+          </p>
+          <div class="actions hook-actions">
+            <a class="btn btn-primary" href="./pages/workout-builder.html">
+              <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+              <span data-ar="أنشئ خطتك الآن" data-en="Build Your Plan">أنشئ خطتك الآن</span>
+            </a>
+            <a class="btn btn-outline" href="./pages/workout-plans.html">
+              <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+              <span data-ar="اكتشف الخطط" data-en="Explore Plans">اكتشف الخطط</span>
+            </a>
+            <button type="button" class="btn btn-quiet" data-open-settings="true">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+              <span data-ar="تخصيص المظهر" data-en="Personalize">تخصيص المظهر</span>
+            </button>
+          </div>
         </div>
+
+        <aside class="hook-visual" aria-label="VALHAN MUSCLES System Overview">
+          <div class="hook-visual-card">
+            <div class="hook-visual-head">
+              <span class="hook-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> VALHAN SYSTEM</span>
+              <span class="muted" style="font-size:.82rem;" data-ar="أدوات متكاملة" data-en="Integrated Tools">أدوات
+                متكاملة</span>
+            </div>
+            <div class="hook-pillars">
+              <div class="hook-pillar">
+                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                <div>
+                  <strong data-ar="جداول تدريب منظمة" data-en="Structured Splits">جداول تدريب منظمة</strong>
+                  <span data-ar="تقسيمات واضحة لجميع المستويات" data-en="Clear splits for every level">تقسيمات واضحة
+                    لجميع المستويات</span>
+                </div>
+              </div>
+              <div class="hook-pillar">
+                <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
+                <div>
+                  <strong data-ar="مكتبة تمارين وتشريح" data-en="Exercises & Anatomy">مكتبة تمارين وتشريح</strong>
+                  <span data-ar="شرح العضلات المستهدفة وزوايا الأداء" data-en="Target muscles & movement cues">شرح
+                    العضلات المستهدفة وزوايا الأداء</span>
+                </div>
+              </div>
+              <div class="hook-pillar">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                <div>
+                  <strong data-ar="منشئ خطط وتصدير PDF" data-en="Plan Builder & PDF">منشئ خطط وتصدير PDF</strong>
+                  <span data-ar="صمّم جدولك واحفظه أو اطبعه بسهولة" data-en="Build, customize, and export cleanly">صمّم
+                    جدولك واحفظه أو اطبعه بسهولة</span>
+                </div>
+              </div>
+              <div class="hook-pillar">
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                <div>
+                  <strong data-ar="لوحة متابعة التدريب" data-en="Training Dashboard">لوحة متابعة التدريب</strong>
+                  <span data-ar="توثيق الجلسات والتقويم والمحفوظات" data-en="Session logs, calendar & saved hub">توثيق
+                    الجلسات والتقويم والمحفوظات</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
+
+    <!-- Training Tools (Cards are containers; dedicated action buttons navigate) -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">VALHAN TRAINING SYSTEM</span>
           <h2 class="section-title"><span data-ar="كل أدوات تدريبك في مكان واحد"
               data-en="Your training tools in one place">كل أدوات تدريبك في مكان واحد</span></h2>
-          <p class="muted"><span data-ar="من اختيار التقسيمة العلمية إلى فهم تفاصيل التمرين ومراجعة فريق العمل."
-              data-en="From selecting scientific splits to mastering execution and exploring our team.">من اختيار
-              التقسيمة العلمية إلى فهم تفاصيل التمرين ومراجعة فريق العمل.</span></p>
+          <p class="muted"><span data-ar="من اختيار التقسيمة العلمية إلى فهم تفاصيل التمرين ومتابعة تقدمك."
+              data-en="From selecting structured splits to mastering execution and tracking your sessions.">من اختيار
+              التقسيمة العلمية إلى فهم تفاصيل التمرين ومتابعة تقدمك.</span></p>
         </div>
-        <div class="grid feature-grid">
-          <a class="card feature reveal" href="./pages/workout-plans.html">
-            <b>01</b>
+        <div class="grid feature-grid-v2">
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">01</span>
+              <span class="feature-ico"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
+            </div>
             <h3><span data-ar="جداول التدريب الشاملة" data-en="Comprehensive Plans">جداول التدريب الشاملة</span></h3>
-            <p> <span data-ar="أنظمة متكاملة مبنية على الحجم التدريبي الموحد ."
-                data-en="7 unified systems based on verified weekly volume.">أنظمة متكاملة مبنية على الحجم التدريبي
-                الموحد .</span></p>
-          </a>
-          <a class="card feature reveal" href="./pages/workout-builder.html">
-            <b>02</b>
+            <p class="muted"><span data-ar="أنظمة تدريب متكاملة ومقسمة بوضوح لتناسب أيامك وأهدافك."
+                data-en="Structured training systems organized clearly to fit your schedule and goals.">أنظمة تدريب
+                متكاملة ومقسمة بوضوح لتناسب أيامك وأهدافك.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/workout-plans.html">
+                <span data-ar="استعرض الخطط" data-en="Browse Plans">استعرض الخطط</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">02</span>
+              <span class="feature-ico"><i class="fa-solid fa-wrench" aria-hidden="true"></i></span>
+            </div>
             <h3><span data-ar="منشئ الخطط وتصدير PDF" data-en="Workout Builder &amp; PDF">منشئ الخطط وتصدير PDF</span>
             </h3>
-            <p><span data-ar="كوّن أيامك، اختر تمارينك وصدّر ملف PDF مطابق للنموذج المعتمد."
-                data-en="Build your sessions and export clean print-ready PDFs.">كوّن أيامك، اختر تمارينك وصدّر ملف PDF
-                مطابق للنموذج المعتمد.</span></p>
-          </a>
-          <a class="card feature reveal" href="./pages/exercises.html">
-            <b>03</b>
+            <p class="muted"><span data-ar="كوّن أيامك، حدد المجموعات والتكرارات والراحة، وصدّر ملف PDF منظماً."
+                data-en="Build your days, configure sets, reps, and rest, and export a print-ready PDF.">كوّن أيامك، حدد
+                المجموعات والتكرارات والراحة، وصدّر ملف PDF منظماً.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/workout-builder.html">
+                <span data-ar="ابدأ البناء" data-en="Open Builder">ابدأ البناء</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">03</span>
+              <span class="feature-ico"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i></span>
+            </div>
             <h3><span data-ar="مكتبة التمارين التفاعلية" data-en="Exercise Library">مكتبة التمارين التفاعلية</span></h3>
-            <p><span data-ar="صور توضيحية، إرشادات أداء، وبحث مباشر عن الفيديوهات."
-                data-en="Movement guides, cues, and direct tutorial search.">صور توضيحية، إرشادات أداء، وبحث مباشر عن
-                الفيديوهات.</span></p>
-          </a>
-          <a class="card feature reveal" href="./pages/dashboard.html">
-            <b>05</b>
+            <p class="muted"><span data-ar="صور توضيحية، إرشادات أداء دقيقة، وحفظ التمارين المفضلة."
+                data-en="Movement guides, execution cues, and quick bookmarking for your favorites.">صور توضيحية،
+                إرشادات أداء دقيقة، وحفظ التمارين المفضلة.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/exercises.html">
+                <span data-ar="تصفح التمارين" data-en="View Exercises">تصفح التمارين</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">04</span>
+              <span class="feature-ico"><i class="fa-solid fa-person" aria-hidden="true"></i></span>
+            </div>
+            <h3><span data-ar="تشريح العضلات التفاعلي" data-en="Muscle Anatomy">تشريح العضلات التفاعلي</span></h3>
+            <p class="muted"><span data-ar="اختر أي عضلة على الخريطة التشريحية لاستعراض التمارين المرتبطة بها."
+                data-en="Select any muscle on the anatomy map to explore targeted exercises.">اختر أي عضلة على الخريطة
+                التشريحية لاستعراض التمارين المرتبطة بها.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/anatomy.html">
+                <span data-ar="افتح التشريح" data-en="Open Anatomy">افتح التشريح</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">05</span>
+              <span class="feature-ico"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
+            </div>
             <h3><span data-ar="لوحة التدريب والتقدم" data-en="Training Dashboard">لوحة التدريب والتقدم</span></h3>
-            <p><span data-ar="سجّل جلساتك، تابع تاريخك، واستخدم أدوات التدريب والنسخ الاحتياطي."
-                data-en="Log sessions, review history, and use training and backup tools.">سجّل جلساتك، تابع تاريخك،
-                واستخدم أدوات التدريب والنسخ الاحتياطي.</span></p>
-          </a>
-          <a class="card feature reveal" href="./pages/our-team.html" style="border-top: 3px solid #00d2ff;">
-            <b>04</b>
-            <h3><span data-ar="فريق العمل والبورتفوليو" data-en="Our Team &amp; Portfolios">فريق العمل
-                والبورتفوليو</span></h3>
-            <p><span data-ar="تعرف على المطور Simo والمدرب Mohamed Hatem وأدوات المشروع."
-                data-en="Meet Developer Simo, Coach Mohamed Hatem and project stack.">تعرف على المطور Simo والمدرب
-                Mohamed Hatem وأدوات المشروع.</span></p>
-          </a>
+            <p class="muted"><span data-ar="سجّل جلساتك، تابع تاريخك وتقويمك، واحفظ نسخة احتياطية من بياناتك."
+                data-en="Log sessions, review your history and calendar, and back up your data.">سجّل جلساتك، تابع
+                تاريخك وتقويمك، واحفظ نسخة احتياطية من بياناتك.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/dashboard.html">
+                <span data-ar="افتح اللوحة" data-en="Open Dashboard">افتح اللوحة</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="card feature-v2 reveal">
+            <div class="feature-v2-top">
+              <span class="feature-num">06</span>
+              <span class="feature-ico"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+            </div>
+            <h3><span data-ar="فريق العمل والأكاديمية" data-en="Team &amp; Academy">فريق العمل والأكاديمية</span></h3>
+            <p class="muted"><span data-ar="تعرف على المطور Simo والمدرب Mohamed Hatem وتصفح المقالات التعليمية."
+                data-en="Meet Developer Simo, Coach Mohamed Hatem, and explore educational articles.">تعرف على المطور
+                Simo والمدرب Mohamed Hatem وتصفح المقالات التعليمية.</span></p>
+            <div class="feature-v2-foot">
+              <a class="btn btn-outline btn-sm" href="./pages/our-team.html">
+                <span data-ar="تعرف على الفريق" data-en="Meet the Team">تعرف على الفريق</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
+
+    <!-- What's New Section -->
+    <section class="section" style="border-top: 1px solid var(--line);">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">PLATFORM UPDATES</span>
+          <h2 class="section-title"><span data-ar="ما الجديد؟" data-en="What's New">ما الجديد؟</span></h2>
+          <p class="muted"><span data-ar="أحدث الميزات، التحسينات، الأدوات، والمحتوى المضاف في VALHAN MUSCLES."
+              data-en="Latest features, improvements, tools, and content added across VALHAN MUSCLES.">أحدث الميزات،
+              التحسينات، الأدوات، والمحتوى المضاف في VALHAN MUSCLES.</span></p>
+        </div>
+        <div class="wn-filters" id="whats-new-filters" role="group" aria-label="Filter updates"></div>
+        <div class="grid wn-grid" id="whats-new-feed"></div>
+      </div>
+    </section>
+
     <section class="section" style="border-top: 1px solid var(--line);">
       <div class="container split">
         <div>
@@ -138,19 +280,19 @@
               بناء VALHAN MUSCLES بواسطة فريق متكامل: كابتن محمد حاتم في الجانب الرياضي وهندسة الأحمال، وسيمو في تطوير
               الواجهة والتجربة التفاعلية.</span></p>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
-            <a class="btn btn-primary" href="./pages/our-team.html"><span data-ar="تعرف على فريق العمل ←"
-                data-en="Meet the team ←">تعرف على فريق العمل ←</span></a>
-            <a class="btn btn-outline" href="./pages/exercises.html"><span data-ar="تصفح مكتبة التمارين ←"
-                data-en="Browse exercises ←">تصفح مكتبة التمارين ←</span></a>
+            <a class="btn btn-primary" href="./pages/our-team.html"><span data-ar="تعرف على فريق العمل"
+                data-en="Meet the team">تعرف على فريق العمل</span></a>
+            <a class="btn btn-outline" href="./pages/exercises.html"><span data-ar="تصفح مكتبة التمارين"
+                data-en="Browse exercises">تصفح مكتبة التمارين</span></a>
           </div>
         </div>
         <div class="about-panel">
           <span class="eyebrow">VALHAN MUSCLES PHILOSOPHY</span>
           <h2>BUILD YOUR STRENGTH.</h2>
           <p class="muted"><span
-              data-ar="قوة في التركيز. وضوح في التدريب. 88 مجموعة أسبوعياً موزعة بدقة لضمان الاستشفاء والتطور العضلي المستمر."
-              data-en="Strength in focus. Clarity in training. 88 weekly sets carefully allocated for recovery and hypertrophy.">قوة
-              في التركيز. وضوح في التدريب. 88 مجموعة أسبوعياً موزعة بدقة لضمان الاستشفاء والتطور العضلي المستمر.</span>
+              data-ar="قوة في التركيز. وضوح في التدريب. تنظيم دقيق للحمل التدريبي والتعافي لضمان الاستمرارية والتطور العضلي."
+              data-en="Strength in focus. Clarity in training. Structured workload and recovery management for consistent muscular progress.">قوة
+              في التركيز. وضوح في التدريب. تنظيم دقيق للحمل التدريبي والتعافي لضمان الاستمرارية والتطور العضلي.</span>
           </p>
         </div>
       </div>
@@ -176,7 +318,6 @@
             <li><a href="./pages/anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a></li>
             <li><a href="./pages/academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a></li>
             <li><a href="./pages/our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a></li>
-            <li></li>
           </ul>
         </div>
         <div>
@@ -202,9 +343,12 @@
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./js/features/settings.js" defer></script>
   <script src="./js/main.js" defer></script>
   <script src="./js/articles-data.js" defer></script>
   <script src="./js/data/exercises.js" defer></script>
+  <script src="./js/data/whats-new.js" defer></script>
+  <script src="./js/features/whats-new.js" defer></script>
   <script src="./js/features/saved-content.js" defer></script>
   <script src="./js/features/page-interactions.js" defer></script>
 </body>

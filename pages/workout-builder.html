@@ -1,10 +1,11 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ar" dir="rtl">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0b0c">
+  <script src="../js/init-head.js"></script>
   <meta name="description" content="VALHAN MUSCLES — خطط تدريب ومكتبة تمارين لبناء قوتك بوعي.">
   <title>VALHAN MUSCLES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +79,7 @@
               جديدة</span>
           </button>
         </div>
+        <div class="builder-summary" id="builder-summary" aria-live="polite"></div>
         <div id="builder-days"></div>
         <div class="builder-actions">
           <button class="btn btn-outline" id="add-day" type="button"><span data-ar="＋ إضافة يوم" data-en="＋ Add day">＋
@@ -100,10 +102,11 @@
       </div>
     </section>
     <div class="modal" id="picker-modal">
-      <div class="modal-box">
-        <button aria-label="Close picker" class="modal-close" data-close-modal="">×</button>
-        <h2><span data-ar="اختر تمريناً من المكتبة" data-en="Choose an exercise">اختر تمريناً من المكتبة</span></h2>
-        <input class="modal-search" id="picker-search" placeholder="Search exercises..." type="search" />
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="picker-modal-title">
+        <button aria-label="Close picker" class="modal-close" data-close-modal="" data-ar-aria-label="إغلاق" data-en-aria-label="Close picker">×</button>
+        <h2 id="picker-modal-title"><span data-ar="اختر تمريناً من المكتبة" data-en="Choose an exercise">اختر تمريناً من المكتبة</span></h2>
+        <input class="modal-search" id="picker-search" placeholder="Search exercises..." data-ar-placeholder="ابحث عن تمرين أو عضلة..." data-en-placeholder="Search exercises or muscle..." type="search" />
+        <div class="picker-filters" id="picker-filters" role="group" aria-label="Muscle filter"></div>
         <div class="grid picker-grid" id="picker-grid"></div>
       </div>
     </div>
@@ -153,6 +156,7 @@
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../js/storage.js" defer></script>
+  <script src="../js/features/settings.js" defer></script>
   <script src="../js/main.js" defer></script>
   <script src="../js/data/muscles.js" defer></script>
   <script src="../js/data/equipment.js" defer></script>

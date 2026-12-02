@@ -116,7 +116,7 @@
 
   // Exercise comparison and alternatives, with no equivalence claim
   const selectExercises=['#compare-one','#compare-two','#alternative-select'];selectExercises.forEach(s=>$(s).innerHTML=exOptions());
-  const muscleText=e=>String(e?.targetMuscle||e?.muscle||e?.legacy?.muscle||e?.muscles?.join(' ')||'');
+  const muscleText=e=>{const raw=String(e?.targetMuscle||e?.muscle||e?.legacy?.muscle||e?.muscles?.join(' ')||'');return window.ValhanMuscleLabel?window.ValhanMuscleLabel(raw):raw;};
   const equipText=e=>String(e?.equipment||e?.legacy?.equipment||'');
   const renderCompare=()=>{const a=exercises.find(x=>x.id===$('#compare-one').value),b=exercises.find(x=>x.id===$('#compare-two').value);if(!a||!b)return;const rows=[[tr('العضلة المستهدفة','Target muscle'),muscleText(a),muscleText(b)],[tr('المعدات','Equipment'),equipText(a),equipText(b)],[tr('نمط الحركة','Movement pattern'),a.movementPattern||a.pattern||'—',b.movementPattern||b.pattern||'—'],[tr('المستوى','Difficulty'),a.difficulty||'—',b.difficulty||'—']];$('#compare-result').innerHTML=`<div class="vc-mini-grid">${rows.map(r=>`<div class="vc-mini-card"><h4>${safe(r[0])}</h4><p>${safe(r[1])}</p><p>${safe(r[2])}</p></div>`).join('')}</div>`;};
   $('#compare-run').addEventListener('click',renderCompare);
@@ -156,5 +156,6 @@
   function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function renderAll(){renderKPIs();renderHistory();renderCalendar();renderDayDetail();renderProgress();renderCurrentPlan();renderActivity();renderNotes();renderSaved();}
   renderAll();renderEquipment();renderAlternatives();
+  window.addEventListener('valhan:lang-change',()=>{fillSavedSelect();renderAll();renderEquipment();renderAlternatives();});
   logActivity('visit','Training Dashboard');
 })();
