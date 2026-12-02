@@ -3,21 +3,57 @@
 
   window.ValhanWhatsNew = [
     {
-      id: 'v2-personalization',
+      id: 'v21-navigation-fonts',
       category: 'features',
-      date: '2026-12-01',
+      date: '2026-12-02',
       title: {
-        ar: 'نظام التخصيص المتقدم والمظهر',
-        en: 'Advanced Personalization & Theme System'
+        ar: 'تطوير الهيدر وشريط التنقل والخطوط المحلية',
+        en: 'Redesigned Header Pill & Self-Hosted Fonts'
       },
       desc: {
-        ar: 'اختر بين الوضع الفاتح والداكن أو نظام الجهاز، مع 6 ألوان أساسية و4 خطوط مخصصة لكل لغة و3 أحجام للخط.',
-        en: 'Customize Light, Dark, or System appearance, 6 primary accent colors, language-specific fonts, and 3 typography sizes.'
+        ar: 'قائمة تنقل مجمّعة بتصميم زجاجي مع مؤشر تفاعلي منزلق، وخطوط عربية وإنجليزية مستضافة محليًا لسرعة وثبات أعلى.',
+        en: 'Glassmorphic grouped navigation with an interactive sliding pill and self-hosted local Arabic & English fonts.'
       },
       action: {
         type: 'settings',
         labelAr: 'افتح الإعدادات',
         labelEn: 'Open Settings'
+      }
+    },
+    {
+      id: 'v21-nutrition-14plus',
+      category: 'tools',
+      date: '2026-12-02',
+      title: {
+        ar: 'صفحة مستقلة للسعرات والتثقيف الغذائي (14+)',
+        en: 'Dedicated Calories & Nutrition Page (14+)'
+      },
+      desc: {
+        ar: 'حاسبة طاقة تثقيفية تبدأ من 14 سنة بوضع آمن ومناسب لمرحلة النمو، إلى جانب مبادئ التغذية المتوازنة والاستشفاء.',
+        en: 'Educational BMR/TDEE reference starting at age 14+ with growth-safe teen guidance alongside balanced nutrition education.'
+      },
+      action: {
+        href: './pages/nutrition.html',
+        labelAr: 'افتح السعرات والتغذية',
+        labelEn: 'Open Nutrition'
+      }
+    },
+    {
+      id: 'v21-exercises-glossary',
+      category: 'improvements',
+      date: '2026-12-02',
+      title: {
+        ar: 'تنظيم لوحة التدريب ونقل الأدوات والقاموس',
+        en: 'Focused Dashboard, Exercise Tools & Academy Glossary'
+      },
+      desc: {
+        ar: 'مقارنة التمارين والبدائل ومستكشف المعدات أصبحت داخل مكتبة التمارين، وقاموس اللياقة انتقل إلى الأكاديمية.',
+        en: 'Comparison, alternatives, and equipment explorer now live in Exercises, while the Fitness Glossary moved into Academy.'
+      },
+      action: {
+        href: './pages/exercises.html#exercise-tools',
+        labelAr: 'استكشف أدوات التمارين',
+        labelEn: 'Explore Exercise Tools'
       }
     },
     {
@@ -36,42 +72,6 @@
         href: './pages/workout-builder.html',
         labelAr: 'افتح منشئ الخطط',
         labelEn: 'Open Builder'
-      }
-    },
-    {
-      id: 'v2-saved-hub',
-      category: 'improvements',
-      date: '2026-12-01',
-      title: {
-        ar: 'تطوير مكتبة المحفوظات السريعة',
-        en: 'Redesigned Saved Items Hub'
-      },
-      desc: {
-        ar: 'تنظيم أوضح للمقالات والتمارين المحفوظة مع بحث فوري وصور التمارين وإدارة سهلة من أي صفحة.',
-        en: 'Cleaner organization for saved articles and exercises with instant filtering, thumbnails, and quick management.'
-      },
-      action: {
-        type: 'saved',
-        labelAr: 'عرض المحفوظات',
-        labelEn: 'View Saved'
-      }
-    },
-    {
-      id: 'v2-transitions-darkfix',
-      category: 'fixes',
-      date: '2026-12-01',
-      title: {
-        ar: 'إصلاح وميض الوضع الداكن وانتقالات الصفحات',
-        en: 'Dark Mode Flash Fix & Branded Transitions'
-      },
-      desc: {
-        ar: 'تهيئة فورية للمظهر قبل الرسم لمنع الوميض الأبيض مع انتقال سلس يحمل هوية VALHAN MUSCLES.',
-        en: 'Pre-paint theme initialization eliminates white flashes on navigation, paired with smooth branded transitions.'
-      },
-      action: {
-        href: './pages/dashboard.html',
-        labelAr: 'لوحة التدريب',
-        labelEn: 'Open Dashboard'
       }
     },
     {
@@ -97,12 +97,12 @@
       category: 'articles',
       date: '2026-12-01',
       title: {
-        ar: 'أكاديمية التدريب والمقالات التعليمية',
-        en: 'Training Academy & Educational Articles'
+        ar: 'أكاديمية التدريب وقاموس اللياقة',
+        en: 'Training Academy & Fitness Glossary'
       },
       desc: {
-        ar: 'مقالات منظمة حول برمجة التدريب، الحجم التدريبي، الاستشفاء، وأساسيات التغذية الرياضية.',
-        en: 'Structured articles covering training programming, volume, recovery, and sports nutrition fundamentals.'
+        ar: 'مقالات منظمة حول برمجة التدريب والحجم والاستشفاء والتغذية، مدعومة بقاموس المصطلحات الرياضية.',
+        en: 'Structured articles covering training programming, volume, recovery, nutrition, and the fitness glossary.'
       },
       action: {
         href: './pages/academy.html',

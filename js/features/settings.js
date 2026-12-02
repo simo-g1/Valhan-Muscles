@@ -92,23 +92,9 @@
     return prefersLight ? 'light' : 'dark';
   }
 
-  function ensureFontLink(state) {
-    const list = state.lang === 'ar' ? AR_FONTS : EN_FONTS;
-    const selected = list.find(f => f.id === state.font) || list[0];
-    const families = ['Barlow+Condensed:wght@500;600;700;800'];
-    if (selected?.gf) families.push(selected.gf);
-    const href = `https://fonts.googleapis.com/css2?${families.map(f => `family=${f}`).join('&')}&display=swap`;
-
-    let link = document.getElementById('valhan-dynamic-font');
-    if (!link) {
-      link = document.createElement('link');
-      link.id = 'valhan-dynamic-font';
-      link.rel = 'stylesheet';
-      document.head.appendChild(link);
-    }
-    if (link.getAttribute('href') !== href) {
-      link.setAttribute('href', href);
-    }
+  function ensureFontLink() {
+    const legacyLink = document.getElementById('valhan-dynamic-font');
+    if (legacyLink) legacyLink.remove();
   }
 
   let current = readSettings();
@@ -268,7 +254,19 @@
             </div>
           </section>
 
-          <!-- F. Restore Default Settings -->
+          <!-- F. Dashboard Quick Navigation -->
+          <section class="settings-nav-card" aria-labelledby="sg-dashboard">
+            <div>
+              <strong id="sg-dashboard"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> ${t('لوحة التدريب والتحكم', 'Training Dashboard')}</strong>
+              <p class="muted">${t('تتبّع جلساتك التدريبية، تقويمك، محفوظاتك، والنسخ الاحتياطي لبياناتك.', 'Track workout sessions, training calendar, saved items, and data backups.')}</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="settings-go-dashboard">
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              <span>${t('اذهب إلى لوحة التحكم', 'Go to Dashboard')}</span>
+            </button>
+          </section>
+
+          <!-- G. Restore Default Settings -->
           <section class="settings-danger-zone" aria-labelledby="sg-reset">
             <div>
               <strong id="sg-reset">${t('إعادة ضبط التخصيص', 'Reset Personalization')}</strong>
@@ -340,6 +338,26 @@
         if (sizeBtn) {
           applySettings({ fontSize: sizeBtn.dataset.settingSize });
           renderModalContent(modal, false);
+          return;
+        }
+        if (e.target.closest('#settings-go-dashboard')) {
+          modal.classList.remove('open');
+          if (document.body.dataset.page === 'dashboard') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const root = document.body.dataset.root || '.';
+          const targetUrl = `${root}/pages/dashboard.html`;
+          const reduced = typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const overlay = document.getElementById('valhan-page-transition');
+          if (!reduced && overlay) {
+            try { sessionStorage.setItem('valhan-nav-transition', '1'); } catch {}
+            overlay.classList.add('is-active');
+            setTimeout(() => { window.location.href = targetUrl; }, 110);
+          } else {
+            window.location.href = targetUrl;
+          }
           return;
         }
         if (e.target.closest('#settings-restore-btn')) {

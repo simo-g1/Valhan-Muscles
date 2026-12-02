@@ -316,18 +316,30 @@ textarea:focus {
   position: absolute;
   top: -100px;
   z-index: 2000;
-  background: var(--red);
-  padding: 10px
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
 }
 
 .skip-link:focus {
-  top: 10px
+  top: 10px;
+  inset-inline-start: 10px;
 }
 
 .page-hero {
   padding: 64px 0 52px;
-  background: radial-gradient(ellipse at 75% 0, #e1060020, transparent 55%), linear-gradient(180deg, var(--surface), var(--bg));
-  border-bottom: 1px solid var(--line)
+  background:
+    radial-gradient(ellipse 65% 58% at 75% 0%, var(--accent-soft), transparent 62%),
+    linear-gradient(180deg, var(--surface), var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+
+html[dir="rtl"] .page-hero {
+  background:
+    radial-gradient(ellipse 65% 58% at 25% 0%, var(--accent-soft), transparent 62%),
+    linear-gradient(180deg, var(--surface), var(--bg));
 }
 
 .page-hero h1 {
@@ -350,10 +362,12 @@ textarea:focus {
 
 .tag {
   display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 10px;
   border-radius: 99px;
-  background: #e1060018;
-  color: var(--red2);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
   font-size: .78rem;
   font-weight: 700
 }
@@ -882,6 +896,28 @@ html[data-valhan-entering="1"] body::before {
   transform: scale(1);
 }
 
+.settings-nav-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: linear-gradient(135deg, var(--accent-soft), var(--card));
+}
+
+.settings-nav-card strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.settings-nav-card p {
+  margin: 4px 0 0;
+  font-size: .86rem;
+}
+
 .settings-danger-zone {
   display: flex;
   align-items: center;
@@ -928,7 +964,7 @@ nav a {
 }
 
 :root {
-  scrollbar-color: var(--red, #e10600) var(--surface, #171719);
+  scrollbar-color: var(--accent, #ef4444) var(--surface, #131318);
   scrollbar-width: thin;
 }
 
@@ -938,15 +974,15 @@ nav a {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface, #171719);
+  background: var(--surface, #131318);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted, #777) 65%, var(--red, #e10600));
-  border: 2px solid var(--surface, #171719);
+  background: color-mix(in srgb, var(--muted, #777) 65%, var(--accent, #ef4444));
+  border: 2px solid var(--surface, #131318);
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--red, #e10600);
+  background: var(--accent, #ef4444);
 }

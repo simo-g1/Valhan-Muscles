@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 
 <head>
@@ -6,13 +6,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0b0c">
   <script src="../js/init-head.js"></script>
-  <meta name="description" content="VALHAN MUSCLES — لوحة التدريب والأدوات الشخصية.">
+  <meta name="description" content="VALHAN MUSCLES — لوحة التدريب والتحكم: إدارة الجلسات، السجل، التقدم، المحفوظات، والنسخ الاحتياطي.">
   <title>Training Dashboard | VALHAN MUSCLES</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <link rel="icon" href="../assets/logos/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/all.min.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/header.css">
@@ -29,8 +26,8 @@
       <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="../index.html" data-ar="الرئيسية"
           data-en="Home">الرئيسية</a><a href="workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a><a
           href="workout-builder.html" data-ar="منشئ الخطط" data-en="Builder">منشئ الخطط</a><a href="exercises.html"
-          data-ar="التمارين" data-en="Exercises">التمارين</a><a href="anatomy.html" data-ar="التشريح"
-          data-en="Anatomy">التشريح</a><a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a><a
+          data-ar="التمارين" data-en="Exercises">التمارين</a><a href="anatomy.html" data-ar="تشريح العضلات"
+          data-en="Anatomy">تشريح العضلات</a><a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a><a
           class="active" href="dashboard.html" data-ar="لوحة التدريب" data-en="Dashboard">لوحة التدريب</a><a
           href="our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a></nav>
       <div class="head-actions"><button class="icon-btn" id="lang-toggle" type="button">EN</button><button
@@ -42,13 +39,32 @@
     <section class="page-hero">
       <div class="container"><span class="eyebrow">VALHAN TRAINING CENTER</span>
         <h1 data-ar="لوحة التدريب والتحكم" data-en="Training Dashboard">لوحة التدريب والتحكم</h1>
-        <p data-ar="سجّل جلساتك، تابع تاريخك، نظّم أدواتك، واحتفظ بنسخة احتياطية من بياناتك."
-          data-en="Log sessions, review your history, organize your tools, and back up your data.">سجّل جلساتك، تابع
-          تاريخك، نظّم أدواتك، واحتفظ بنسخة احتياطية من بياناتك.</p>
+        <p data-ar="سجّل جلساتك التدريبية، تابع تقدمك وتقويمك، نظّم محفوظاتك، واحتفظ بنسخة احتياطية من بياناتك."
+          data-en="Log training sessions, monitor your progress and calendar, manage saved items, and back up your data.">سجّل
+          جلساتك التدريبية، تابع تقدمك وتقويمك، نظّم محفوظاتك، واحتفظ بنسخة احتياطية من بياناتك.</p>
       </div>
     </section>
     <section class="section vc-section">
       <div class="container">
+        <div class="section-jump-bar" aria-label="Related platform tools">
+          <a class="btn btn-outline btn-sm" href="workout-builder.html">
+            <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+            <span data-ar="منشئ الخطط" data-en="Workout Builder">منشئ الخطط</span>
+          </a>
+          <a class="btn btn-outline btn-sm" href="exercises.html#exercise-tools">
+            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+            <span data-ar="أدوات استكشاف التمارين" data-en="Exercise Explorer Tools">أدوات استكشاف التمارين</span>
+          </a>
+          <a class="btn btn-outline btn-sm" href="nutrition.html">
+            <i class="fa-solid fa-apple-whole" aria-hidden="true"></i>
+            <span data-ar="السعرات والتثقيف الغذائي" data-en="Calories &amp; Nutrition">السعرات والتثقيف الغذائي</span>
+          </a>
+          <a class="btn btn-outline btn-sm" href="academy.html#glossary-section">
+            <i class="fa-solid fa-book" aria-hidden="true"></i>
+            <span data-ar="قاموس اللياقة" data-en="Fitness Glossary">قاموس اللياقة</span>
+          </a>
+        </div>
+
         <div class="vc-kpis" id="vc-kpis"></div>
         <div class="vc-layout">
           <section class="vc-panel vc-wide" id="session-panel">
@@ -119,16 +135,6 @@
             </div>
             <div id="progress-content"></div>
           </section>
-          <section class="vc-panel vc-wide" id="current-plan-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">CURRENT PLAN</span>
-                <h2 data-ar="خطتك الحالية" data-en="Current Plan">خطتك الحالية</h2>
-              </div><a class="btn btn-outline btn-sm" href="workout-builder.html" data-ar="فتح منشئ الخطط"
-                data-en="Open Builder">فتح منشئ الخطط</a>
-            </div>
-            <div id="current-plan-content" class="vc-education"></div>
-          </section>
-
           <section class="vc-panel" id="notes-panel">
             <div class="vc-panel-head">
               <div><span class="eyebrow">PERSONAL</span>
@@ -143,116 +149,29 @@
                 data-ar="إضافة ملاحظة" data-en="Add note">إضافة ملاحظة</button></form>
             <div id="notes-list" class="vc-list"></div>
           </section>
-          <section class="vc-panel" id="compare-panel">
+          <section class="vc-panel" id="current-plan-panel">
             <div class="vc-panel-head">
-              <div><span class="eyebrow">UNDERSTAND</span>
-                <h2 data-ar="مقارنة التمارين" data-en="Exercise Comparison">مقارنة التمارين</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+              <div><span class="eyebrow">CURRENT PLAN</span>
+                <h2 data-ar="خطتك الحالية" data-en="Current Plan">خطتك الحالية</h2>
+              </div><a class="btn btn-outline btn-sm" href="workout-builder.html" data-ar="فتح منشئ الخطط"
+                data-en="Open Builder">فتح منشئ الخطط</a>
             </div>
-            <div class="vc-form"><label><span data-ar="التمرين الأول" data-en="Exercise one">التمرين الأول</span><select
-                  id="compare-one"></select></label><label><span data-ar="التمرين الثاني" data-en="Exercise two">التمرين
-                  الثاني</span><select id="compare-two"></select></label><button class="btn btn-outline vc-full"
-                id="compare-run" type="button" data-ar="قارن" data-en="Compare">قارن</button></div>
-            <div id="compare-result"></div>
+            <div id="current-plan-content" class="vc-education"></div>
           </section>
-          <section class="vc-panel" id="alternatives-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">MOVEMENT OPTIONS</span>
-                <h2 data-ar="بدائل التمارين" data-en="Exercise Alternatives">بدائل التمارين</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-shuffle"></i></span>
-            </div><label class="vc-field"><span data-ar="اختر تمرينًا" data-en="Choose an exercise">اختر
-                تمرينًا</span><select id="alternative-select"></select></label>
-            <div id="alternative-result" class="vc-list"></div>
-            <p class="vc-help muted"
-              data-ar="الاقتراحات مبنية على تشابه العضلة أو نمط الحركة، وليست بدائل متكافئة أو توصيات معتمدة من المدرب."
-              data-en="Suggestions use shared muscle or movement data. They are not guaranteed equivalents or coach-approved substitutions.">
-              الاقتراحات مبنية على تشابه العضلة أو نمط الحركة، وليست بدائل متكافئة أو توصيات معتمدة من المدرب.</p>
-          </section>
-          <section class="vc-panel" id="equipment-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">GEAR</span>
-                <h2 data-ar="مستكشف المعدات" data-en="Equipment Explorer">مستكشف المعدات</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-toolbox"></i></span>
-            </div><label class="vc-field"><span data-ar="المعدة" data-en="Equipment">المعدة</span><select
-                id="equipment-select"></select></label>
-            <div id="equipment-result" class="vc-list"></div>
-          </section>
-          <section class="vc-panel" id="saved-panel">
+          <section class="vc-panel vc-wide" id="saved-panel">
             <div class="vc-panel-head">
               <div><span class="eyebrow">SAVED</span>
-                <h2 data-ar="المحفوظات" data-en="Saved Items">المحفوظات</h2>
+                <h2 data-ar="العضلات والمعدات المحفوظة" data-en="Saved Muscles &amp; Equipment">العضلات والمعدات المحفوظة</h2>
               </div><span class="vc-icon"><i class="fa-solid fa-bookmark"></i></span>
             </div>
             <div class="vc-form"><label><span data-ar="نوع العنصر" data-en="Item type">نوع العنصر</span><select
                   id="saved-type">
-                  <option value="muscle">Muscle</option>
-                  <option value="equipment">Equipment</option>
+                  <option value="muscle" data-ar="عضلة" data-en="Muscle">عضلة</option>
+                  <option value="equipment" data-ar="معدة" data-en="Equipment">معدة</option>
                 </select></label><label><span data-ar="العنصر" data-en="Item">العنصر</span><select
                   id="saved-item"></select></label><button class="btn btn-primary" id="save-item" type="button"
                 data-ar="حفظ" data-en="Save">حفظ</button></div>
             <div id="saved-list" class="vc-list"></div>
-          </section>
-          <section class="vc-panel" id="glossary-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">ACADEMY</span>
-                <h2 data-ar="قاموس اللياقة" data-en="Fitness Glossary">قاموس اللياقة</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-book"></i></span>
-            </div><input id="glossary-search" type="search" placeholder="Search terms">
-            <div id="glossary-list" class="vc-list"></div>
-          </section>
-          <section class="vc-panel" id="nutrition-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">LEARN</span>
-                <h2 data-ar="التثقيف الغذائي" data-en="Nutrition Education">التثقيف الغذائي</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-apple-whole"></i></span>
-            </div>
-            <div id="nutrition-content" class="vc-education"></div>
-          </section>
-          <section class="vc-panel" id="energy-panel">
-            <div class="vc-panel-head">
-              <div><span class="eyebrow">ENERGY SCIENCE</span>
-                <h2 data-ar="BMR و TDEE" data-en="BMR & TDEE">BMR و TDEE</h2>
-              </div><span class="vc-icon"><i class="fa-solid fa-bolt"></i></span>
-            </div>
-            <div class="vc-education">
-              <p data-ar="BMR هو تقدير الطاقة التي يستخدمها الجسم في الراحة، وTDEE تقدير إجمالي الإنفاق اليومي بما يشمل النشاط. المعادلات تقديرية وليست قياسًا مباشرًا."
-                data-en="BMR estimates energy used at rest. TDEE estimates total daily energy expenditure including activity. Equations are estimates, not direct measurements.">
-                BMR هو تقدير الطاقة التي يستخدمها الجسم في الراحة، وTDEE تقدير إجمالي الإنفاق اليومي بما يشمل النشاط.
-                المعادلات تقديرية وليست قياسًا مباشرًا.</p>
-              <div class="vc-notice"><strong data-ar="وضع تعليمي للقاصرين" data-en="Educational mode for minors">وضع
-                  تعليمي للقاصرين</strong>
-                <p data-ar="هذه الصفحة لا تحسب احتياجاتك الشخصية أو تحدد أهدافًا للسعرات. لمن هم دون 18 عامًا، تُعرض معلومات تعليمية فقط ولا تُحسب احتياجات شخصية؛ فاحتياجات النمو تختلف عن معادلات البالغين."
-                  data-en="This page does not calculate personal needs or calorie goals. For users under 18, this remains educational only; growth-related needs differ from adult equations.">
-                  هذه الصفحة لا تحسب احتياجاتك الشخصية أو تحدد أهدافًا للسعرات. لمن هم دون 18 عامًا، تُعرض معلومات
-                  تعليمية فقط ولا تُحسب احتياجات شخصية؛ فاحتياجات النمو تختلف عن معادلات البالغين.</p>
-              </div>
-              <form id="energy-form" class="vc-form"><label><span data-ar="العمر (14+)" data-en="Age (14+)">العمر
-                    (14+)</span><input id="energy-age" type="number" min="14" max="100" required></label><label><span
-                    data-ar="الجنس المستخدم في المعادلة" data-en="Equation sex input">الجنس المستخدم في
-                    المعادلة</span><select id="energy-sex">
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                  </select></label><label><span data-ar="الوزن (كجم)" data-en="Weight (kg)">الوزن (كجم)</span><input
-                    id="energy-weight" type="number" min="30" max="300" step="0.1" required></label><label><span
-                    data-ar="الطول (سم)" data-en="Height (cm)">الطول (سم)</span><input id="energy-height" type="number"
-                    min="120" max="230" step="0.1" required></label><label class="vc-full"><span data-ar="مستوى النشاط"
-                    data-en="Activity level">مستوى النشاط</span><select id="energy-activity">
-                    <option value="1.2">Sedentary</option>
-                    <option value="1.375">Light</option>
-                    <option value="1.55">Moderate</option>
-                    <option value="1.725">High</option>
-                    <option value="1.9">Very high</option>
-                  </select></label><button class="btn btn-primary vc-full" type="submit" data-ar="احسب تقدير البالغين"
-                  data-en="Calculate adult estimate">احسب تقدير البالغين</button></form>
-              <div id="energy-result" class="vc-notice" hidden aria-live="polite"></div>
-              <details>
-                <summary data-ar="كيف تعمل معادلات البالغين؟" data-en="How do adult equations work?">كيف تعمل معادلات
-                  البالغين؟</summary>
-                <p>Mifflin–St Jeor estimates resting energy from age, height, weight, and sex. TDEE is then estimated
-                  using an activity multiplier. These estimates have individual error and should not be treated as
-                  medical advice.</p>
-              </details>
-            </div>
           </section>
           <section class="vc-panel vc-wide" id="backup-panel">
             <div class="vc-panel-head">
@@ -265,8 +184,7 @@
               data-en="Export VALHAN data stored in this browser or import a backup. Import merges data and does not overwrite existing records.">
               صدّر بيانات VALHAN المحفوظة على هذا المتصفح أو استورد نسخة احتياطية. الاستيراد يدمج البيانات ولا يستبدلها.
             </p>
-            <div class="vc-actions"><button class="btn btn-primary" id="backup-export" type="button">Export
-                JSON</button><label class="btn btn-outline vc-file">Import JSON<input id="backup-import" type="file"
+            <div class="vc-actions"><button class="btn btn-primary" id="backup-export" type="button" data-ar="تصدير نسخة JSON" data-en="Export JSON">تصدير نسخة JSON</button><label class="btn btn-outline vc-file"><span data-ar="استيراد نسخة JSON" data-en="Import JSON">استيراد نسخة JSON</span><input id="backup-import" type="file"
                   accept="application/json,.json"></label><button class="btn btn-outline" id="share-card" type="button"
                 data-ar="إنشاء بطاقة مشاركة" data-en="Create share card">إنشاء بطاقة مشاركة</button></div>
             <div id="backup-status" class="vc-help" role="status" aria-live="polite"></div>
@@ -277,6 +195,40 @@
   </main>
   <footer id="site-footer">
     <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="../index.html">
+            <img src="../assets/logos/logo.webp" alt="VALHAN MUSCLES">
+            <span>VALHAN <b>MUSCLES</b></span>
+          </a>
+          <p data-ar="خطط أوضح. تدريب أذكى. تقدم مستمر." data-en="Clear plans. Smarter training. Consistent progress.">
+            خطط أوضح. تدريب أذكى. تقدم مستمر.</p>
+        </div>
+        <div>
+          <h3 class="footer-title" data-ar="استكشف" data-en="Explore">استكشف</h3>
+          <ul class="footer-links">
+            <li><a href="workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a></li>
+            <li><a href="workout-builder.html" data-ar="أنشئ خطتك" data-en="Builder">أنشئ خطتك</a></li>
+            <li><a href="exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a></li>
+            <li><a href="anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a></li>
+            <li><a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a></li>
+            <li><a href="nutrition.html" data-ar="السعرات والتغذية" data-en="Calories &amp; Nutrition">السعرات والتغذية</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-title" data-ar="فريق العمل" data-en="Our Team">فريق العمل</h3>
+          <ul class="footer-links">
+            <li><a href="our-team.html" data-ar="فريق المشروع" data-en="Team Hub">فريق المشروع</a></li>
+            <li><a href="developer.html" data-ar="المطور: سيمو" data-en="Developer: Simo">المطور: سيمو</a></li>
+            <li><a href="coach.html" data-ar="المدرب: محمد حاتم" data-en="Coach: Mohamed Hatem">المدرب: محمد حاتم</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-title" data-ar="معلومة مهمة" data-en="Important note">معلومة مهمة</h3>
+          <p data-ar="المحتوى تعليمي ورياضي ولا يغني عن استشارة مختص طبي عند الحاجة."
+            data-en="Educational fitness content; seek qualified medical advice when needed.">المحتوى تعليمي ورياضي ولا يغني عن استشارة مختص طبي عند الحاجة.</p>
+        </div>
+      </div>
       <div class="footer-bottom"><span>© <span id="current-year">2026</span> VALHAN MUSCLES</span><span>Build Your
           Strength. Master Your Fitness.</span></div>
     </div>

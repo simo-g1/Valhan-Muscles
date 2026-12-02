@@ -171,11 +171,13 @@
       draw();
     });
     grid.addEventListener('click', event => {
+      if (window.ValhanSavedHub) return;
       const button = event.target.closest('[data-bookmark]');
       if (!button) return;
       toggleSaved(button.dataset.bookmark);
       draw();
     });
+    window.addEventListener('valhan:saved-change', () => draw());
     draw();
   }
 
@@ -267,8 +269,52 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     setTimeout(() => { if (!restored) updateProgress(); }, 250);
-
   }
 
-  document.addEventListener('DOMContentLoaded', () => (page === 'academy' ? renderCenter() : renderArticle()));
+  const GLOSSARY_TERMS = [
+    ['BMR', 'معدل الأيض الأساسي', 'Basal Metabolic Rate', 'تقدير الطاقة المستخدمة في الراحة.', 'Estimated energy used at rest.'],
+    ['TDEE', 'إجمالي الإنفاق اليومي', 'Total Daily Energy Expenditure', 'تقدير الطاقة المصروفة خلال اليوم كله.', 'Estimated total energy used throughout a day.'],
+    ['Progressive Overload', 'التحميل التدريجي', 'Progressive Overload', 'زيادة التحدي تدريجيًا بطريقة قابلة للاستشفاء.', 'Gradually increasing training challenge while allowing recovery.'],
+    ['Range of Motion', 'مدى الحركة', 'Range of Motion', 'المسافة التي يتحرك خلالها المفصل أثناء التمرين.', 'The movement distance a joint travels during an exercise.'],
+    ['RPE', 'مقياس الجهد المدرك', 'Rate of Perceived Exertion', 'تقييم شخصي لصعوبة الجهد.', 'A subjective rating of effort difficulty.'],
+    ['DOMS', 'ألم العضلات المتأخر', 'Delayed Onset Muscle Soreness', 'إحساس بالتيبس أو الانزعاج قد يظهر بعد تمرين غير معتاد.', 'Soreness that may occur after unfamiliar exercise.'],
+    ['Superset', 'سوبر سيت', 'Superset', 'أداء تمرينين متتاليين وفق تصميم الجلسة.', 'Two exercises performed consecutively as programmed.'],
+    ['Recovery', 'الاستشفاء', 'Recovery', 'العمليات التي تساعد الجسم على التعافي بين الجلسات.', 'Processes that help the body recover between sessions.']
+  ];
+
+  function renderGlossary() {
+    const searchInput = document.getElementById('glossary-search');
+    const listHost = document.getElementById('glossary-list');
+    if (!searchInput || !listHost) return;
+
+    const paint = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const ar = document.documentElement.lang === 'ar';
+      const matches = GLOSSARY_TERMS.filter(item => item.join(' ').toLowerCase().includes(q));
+      listHost.innerHTML = matches.length
+        ? matches.map(item => `
+            <article class="glossary-card">
+              <div class="glossary-card-head">
+                <span class="glossary-term-code">${esc(item[0])}</span>
+                <span class="tag">${esc(ar ? item[1] : item[2])}</span>
+              </div>
+              <h3>${esc(ar ? item[1] : item[2])}</h3>
+              <p>${esc(ar ? item[3] : item[4])}</p>
+            </article>`).join('')
+        : `<p class="empty">${t('لا توجد نتائج مطابقة في القاموس.', 'No matching glossary terms.')}</p>`;
+    };
+
+    searchInput.addEventListener('input', paint);
+    window.addEventListener('valhan:lang-change', paint);
+    paint();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (page === 'academy') {
+      renderCenter();
+      renderGlossary();
+    } else {
+      renderArticle();
+    }
+  });
 })();

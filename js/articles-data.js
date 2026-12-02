@@ -9,7 +9,7 @@ window.ValhanArticles = {
   ],
   list: [
     {
-      slug: 'calories-energy-balance', cat: 'nutrition', min: 5, disc: true,
+      slug: 'calories-energy-balance', cat: 'nutrition', difficulty: 'beginner', min: 5, disc: true,
       related: ['bmr-tdee', 'macronutrients', 'food-labels'],
       title: ['فهم السعرات الحرارية وميزان الطاقة', 'Understanding Calories and Energy Balance'],
       intro: ['السعرة الحرارية مجرد وحدة لقياس الطاقة، لكن فهمها يساعدك على اتخاذ قرارات غذائية أوضح دون هوس بالأرقام.', 'A calorie is simply a unit of energy. Understanding it helps you make clearer food choices without obsessing over numbers.'],
@@ -25,7 +25,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'bmr-tdee', cat: 'nutrition', min: 6, disc: true,
+      slug: 'bmr-tdee', cat: 'nutrition', difficulty: 'intermediate', min: 6, disc: true,
       related: ['calories-energy-balance', 'macronutrients', 'training-volume'],
       title: ['كيف يُحسب الإنفاق اليومي للطاقة: BMR و TDEE', 'How Daily Energy Expenditure Works: BMR and TDEE'],
       intro: ['يحرق جسمك طاقة طوال اليوم حتى وأنت ساكن. إليك كيف تُقدَّر هذه الطاقة ولماذا تبقى الأرقام مجرد نقطة بداية.', 'Your body burns energy all day, even at rest. Here is how that energy is estimated and why the numbers are only a starting point.'],
@@ -48,7 +48,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'macronutrients', cat: 'nutrition', min: 6, disc: true,
+      slug: 'macronutrients', cat: 'nutrition', difficulty: 'intermediate', min: 6, disc: true,
       related: ['calories-energy-balance', 'food-labels', 'recovery-sleep'],
       title: ['فهم المغذيات الكبرى (Macronutrients)', 'Understanding Macronutrients'],
       intro: ['البروتين والكربوهيدرات والدهون هي المصادر الثلاثة لطاقة الغذاء، ولكل منها دور مختلف في الأداء والاستشفاء والصحة.', 'Protein, carbohydrates and fat are the three sources of food energy, each with a different role in performance, recovery and health.'],
@@ -67,7 +67,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'food-labels', cat: 'basics', min: 5, disc: true,
+      slug: 'food-labels', cat: 'basics', difficulty: 'beginner', min: 5, disc: true,
       related: ['macronutrients', 'calories-energy-balance', 'bmr-tdee'],
       title: ['كيف تقرأ ملصقات الأغذية', 'How to Read Food Labels'],
       intro: ['ملصق القيم الغذائية يختصر معلومات كثيرة إذا عرفت أين تنظر. هذه الخطوات تجعل المقارنة بين المنتجات أسرع وأدق.', 'The nutrition label packs a lot of information if you know where to look. These steps make comparing products faster and more accurate.'],
@@ -90,7 +90,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'choose-split', cat: 'training', min: 6,
+      slug: 'choose-split', cat: 'training', difficulty: 'beginner', min: 6,
       related: ['training-volume', 'progressive-overload', 'recovery-sleep'],
       cta: ['workout-plans.html', 'تصفح الجداول الجاهزة', 'Browse ready-made plans'],
       title: ['كيف تختار تقسيمة تدريب مناسبة؟', 'Choosing a Suitable Workout Split'],
@@ -112,7 +112,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'progressive-overload', cat: 'science', min: 5,
+      slug: 'progressive-overload', cat: 'science', difficulty: 'intermediate', min: 5,
       related: ['training-volume', 'recovery-sleep', 'choose-split'],
       cta: ['workout-builder.html', 'أنشئ خطتك وسجّل تقدمك', 'Build your plan and track progress'],
       title: ['التحميل التدريجي (Progressive Overload)', 'Progressive Overload'],
@@ -136,7 +136,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'recovery-sleep', cat: 'recovery', min: 6,
+      slug: 'recovery-sleep', cat: 'recovery', difficulty: 'beginner', min: 6,
       related: ['progressive-overload', 'training-volume', 'calories-energy-balance'],
       title: ['الاستشفاء والنوم', 'Recovery and Sleep'],
       intro: ['العضلات لا تنمو أثناء التمرين بل أثناء التعافي منه. النوم والراحة جزء من البرنامج وليسا رفاهية.', 'Muscles do not grow during the workout but while recovering from it. Sleep and rest are part of the program, not a luxury.'],
@@ -157,7 +157,7 @@ window.ValhanArticles = {
       ]
     },
     {
-      slug: 'training-volume', cat: 'training', min: 6,
+      slug: 'training-volume', cat: 'training', difficulty: 'intermediate', min: 6,
       related: ['choose-split', 'progressive-overload', 'recovery-sleep'],
       cta: ['workout-builder.html', 'اضبط حجمك في المنشئ', 'Tune your volume in the builder'],
       title: ['فهم الحجم التدريبي (Training Volume)', 'Understanding Training Volume'],
@@ -172,6 +172,85 @@ window.ValhanArticles = {
           ['وزّع الحجم على حصتين أو أكثر في الأسبوع لكل عضلة.', 'Spread volume over two or more sessions per muscle each week.'],
           ['احسب المجموعات الجادة القريبة من الفشل، وتذكر أن بعض التمارين تُدرِّب عضلات إضافية.', 'Count hard sets near failure, and remember some lifts also train secondary muscles.']
         ] }
+      ]
+    },
+    {
+      slug: 'rpe-rir-effort', cat: 'science', difficulty: 'intermediate', min: 6,
+      related: ['progressive-overload', 'training-volume', 'deload-fatigue'],
+      cta: ['dashboard.html', 'سجّل جلساتك في لوحة التدريب', 'Log sessions in Dashboard'],
+      title: ['مقياس الجهد RPE والعدّات المتبقية RIR', 'Training Intensity: RPE and Reps in Reserve (RIR)'],
+      intro: ['الوزن على البار لا يخبرك بكل شيء؛ ما يحدد التحفيز الفعلي هو مدى قرب مجموعتك من الفشل العضلي مع الحفاظ على جودة الأداء.', 'Weight on the bar alone does not tell the whole story; real stimulus comes from how close a set gets to muscular failure while keeping sound form.'],
+      sections: [
+        { h: ['ما الفرق بين RPE و RIR؟', 'What is the difference between RPE and RIR?'], p: [['مقياس RPE يعبّر عن صعوبة المجموعة من 1 إلى 10، بينما يشير RIR (العدّات في الاحتياط) إلى عدد التكرارات النظيفة التي كان بإمكانك أداؤها قبل الفشل العضلي.', 'RPE rates set difficulty from 1 to 10, while RIR (Reps in Reserve) counts how many clean reps you could still perform before reaching failure.']], code: 'RPE 10  = 0 RIR  (أقصى جهد / فشل تام)\nRPE 9   = 1 RIR  (بقيت عدّة واحدة واضحة)\nRPE 8   = 2 RIR  (بقيت عدّتان — نطاق مثالي لمعظم الحصص)\nRPE 7   = 3 RIR  (مجموعة تحضيرية أو سرعة عالية)\nRPE 6   = 4+ RIR (إحماء أو جهد خفيف)' },
+        { h: ['لماذا التدريب حول 1–3 RIR عملي أكثر؟', 'Why 1–3 RIR works better long term'], ul: [
+          ['يمنحك تحفيزًا عضليًا عاليًا دون استنزاف عصبي مفرط في كل تمرين.', 'Delivers strong hypertrophy stimulus without excessive neural fatigue every session.'],
+          ['يحافظ على ثبات الأداء الحركي في الحركات المركبة مثل السكوات والبنش.', 'Preserves clean technique on demanding compounds like squats and presses.'],
+          ['يترك مساحة لتمارين العزل لتصل بأمان إلى RPE 9–10 عند الحاجة.', 'Leaves room to push safer isolation movements closer to RPE 9–10 when appropriate.']
+        ], fig: 'overload', cap: ['استخدام RIR يوازن بين التحفيز والقدرة على التقدم الأسبوعي', 'Using RIR balances stimulus with sustainable weekly progress'] },
+        { h: ['كيف تتقن التقدير؟', 'How to calibrate your gauge'], ul: [
+          ['راقب سرعة آخر عدّتين: إذا تباطأت السرعة بشكل واضح رغم بذل أقصى عزم، فأنت غالبًا قريب من 1–2 RIR.', 'Watch bar speed on the final reps: noticeable slowdown despite full intent usually signals 1–2 RIR.'],
+          ['اختبر الفشل الآمن أحيانًا في تمارين الأجهزة أو العزل لمعايرة تقديرك.', 'Occasionally test true effort safely on machines or isolation lifts to calibrate your estimate.'],
+          ['سجّل الجهد بجانب الأوزان والتكرارات لتقرأ تقدمك بدقة.', 'Log perceived effort alongside weights and reps for sharper progression tracking.']
+        ] }
+      ]
+    },
+    {
+      slug: 'warmup-mobility', cat: 'basics', difficulty: 'beginner', min: 5,
+      related: ['hypertrophy-technique', 'recovery-sleep', 'choose-split'],
+      cta: ['exercises.html', 'استكشف أداء التمارين الصحيح', 'Explore Exercise Library'],
+      title: ['الإحماء الذكي وتقليل احتمالية الإصابات', 'Smart Warm-Ups and Injury Risk Reduction'],
+      intro: ['الإحماء الجيد لا يضيع وقتك ولا يرهقك؛ بل يرفع حرارة العضلات، يهيئ المفاصل، ويحسّن أداءك من أول مجموعة عمل.', 'A focused warm-up neither wastes time nor drains energy; it warms tissue, preps joints, and sharpens output from your first working set.'],
+      sections: [
+        { h: ['مرحلتا الإحماء الفعّال', 'Two stages of an effective warm-up'], ul: [
+          ['إحماء عام (3–5 دقائق): حركة خفيفة مثل المشي السريع أو الدراجة لرفع النبض وحرارة الجسم قليلًا.', 'General prep (3–5 min): light cycling, brisk walking, or dynamic sweeps to gently raise core temperature.'],
+          ['إحماء خاص بالحركة: مجموعات متدرجة من نفس التمرين الأول بأوزان تصاعدية دون إجهاد.', 'Movement-specific ramp: progressive sets of your first lift using lighter loads without fatigue.']
+        ], code: 'مثال لوزن عمل 100 كجم (أو تمرينك الأساسي):\nSet 1: 40–50% × 8 reps (تحكم كامل، راحة 45 ثانية)\nSet 2: 70% × 4–5 reps   (تفعيل السرعة والثبات)\nSet 3: 85% × 2 reps     (تهيئة عصبية للوزن الثقيل)\n→ ثم ابدأ مجموعات العمل الفعلية' },
+        { h: ['أخطاء شائعة قبل الحديد', 'Common pre-lifting mistakes'], ul: [
+          ['الإطالة الثابتة الطويلة قبل الأوزان الثقيلة قد تقلل القوة اللحظية مؤقتًا.', 'Long static holds right before heavy lifting can briefly blunt peak force.'],
+          ['الدخول المباشر على وزن العمل الأول يزيد التصلب ويضعف التحكم في المدى.', 'Jumping straight into working weight limits joint feel and control.'],
+          ['تعب الإحماء: مجموعات الإحماء ليست مجموعات عمل؛ لا تصل فيها للإرهاق.', 'Warm-up fatigue: ramp-up sets prepare you—never take them near failure.']
+        ] },
+        { h: ['علامات الجاهزية', 'Readiness cues'], p: [['عندما تشعر بانسيابية المفصل ودفء العضلة وثبات التوازن، فأنت جاهز لبدء الحصة. خصص دقيقتين فقط للمفاصل الأساسية في تمارين اليوم مثل الكتفين والورك.', 'Once joints glide smoothly and your brace feels solid, you are ready to work. Spend two minutes priming only the main joints used in that day’s lifts.']] }
+      ]
+    },
+    {
+      slug: 'deload-fatigue', cat: 'recovery', difficulty: 'intermediate', min: 5,
+      related: ['recovery-sleep', 'training-volume', 'rpe-rir-effort'],
+      cta: ['dashboard.html', 'تابع استمراريتك في التقويم', 'Monitor consistency in Calendar'],
+      title: ['إدارة الإجهاد التراكمي وأسبوع التخفيف (Deload)', 'Managing Fatigue and When to Take a Deload Week'],
+      intro: ['الاستمرارية الذكية لا تعني الضغط بأقصى طاقة كل أسبوع بلا توقف. أسبوع التخفيف أداة مخططة لتصفية الإجهاد واستعادة زخم التقدم.', 'Smart consistency does not mean grinding at max output nonstop. A planned deload clears accumulated fatigue so strength and growth can keep climbing.'],
+      sections: [
+        { h: ['كيف يظهر الإجهاد التراكمي؟', 'Signs of accumulated fatigue'], ul: [
+          ['ثبات أو تراجع التكرارات في تمارين كنت تتطور فيها بثبات.', 'Strength or reps stall and dip across lifts that were steadily progressing.'],
+          ['انزعاج متكرر في الأوتار أو المفاصل مع صعوبة استكمال الإحماء.', 'Nagging joint or tendon tightness that lingers past your warm-up.'],
+          ['ضعف جودة النوم أو فقدان الرغبة في التمرين لعدة جلسات متتالية.', 'Restless sleep or unusually low drive across multiple consecutive sessions.']
+        ], fig: 'recovery', cap: ['تبديد الإجهاد يسمح للتكيّف بالظهور في صورة أداء أعلى', 'Dissipating fatigue lets fitness adaptations express cleanly'] },
+        { h: ['كيف تنفذ أسبوع Deload عمليًا؟', 'How to structure a practical deload'], p: [['لا تحتاج إلى التوقف التام عن الصالة؛ حافظ على الحركة والمهارة مع خفض الحجم والجهد:', 'You rarely need complete inactivity; preserve movement skill while dropping volume and proximity to failure:']], ul: [
+          ['خفّض عدد المجموعات إلى النصف تقريبًا (مثلًا من 4 مجموعات إلى 2).', 'Cut working sets roughly in half (for example, 4 sets down to 2).'],
+          ['أبقِ الشدة مريحة حول 3–4 RIR أو خفّض الوزن بنسبة 10–15%.', 'Keep effort comfortable around 3–4 RIR or trim load by 10–15%.'],
+          ['حافظ على البروتين والنوم الجيد خلال الأسبوع ليتسارع التعافي.', 'Maintain solid protein intake and sleep quality throughout the week.']
+        ] },
+        { h: ['مخطط أم عند الحاجة؟', 'Scheduled vs reactive deloads'], p: [['المبتدئون يتعافون غالبًا بأيام الراحة الأسبوعية ولا يحتاجون تخفيفًا متكررًا، بينما يستفيد المتوسطون والمتقدمون من تخفيف مخطط كل 5–8 أسابيع أو عند ظهور علامات الإجهاد.', 'Beginners often recover well via normal weekly rest days, whereas intermediate lifters benefit from a planned deload every 5–8 weeks or whenever fatigue signals stack up.']] }
+      ]
+    },
+    {
+      slug: 'hypertrophy-technique', cat: 'training', difficulty: 'beginner', min: 6,
+      related: ['warmup-mobility', 'progressive-overload', 'rpe-rir-effort'],
+      cta: ['anatomy.html', 'تعرّف على العضلات المستهدفة', 'Explore Muscle Anatomy'],
+      title: ['جودة الأداء الحركي: المدى الكامل والتمبو وترتيب التمارين', 'Execution Quality: Full Range, Tempo, and Exercise Order'],
+      intro: ['تفصيلان صغيران يصنعان فارقًا ضخمًا في البناء العضلي: التحكم في مرحلة النزول، واختيار ترتيب ذكي لتمارين الجلسة.', 'Two small execution details multiply training results: controlling the lowering phase and ordering lifts intentionally within a session.'],
+      sections: [
+        { h: ['المدى الكامل والتحكم في النزول (Eccentric)', 'Full range and eccentric control'], p: [['تُظهر الأبحاث أن التمدد العضلي تحت حمل مضبوط في أقصى مدى آمن يحفّز النمو بشكل فعّال. إسقاط الوزن بسرعة يسرق جزءًا كبيرًا من التمرين.', 'Evidence shows loading muscles cleanly through a deep, joint-safe stretch stimulates strong hypertrophy. Dropping the weight fast forfeits much of the stimulus.']], ul: [
+          ['أنزل الوزن بتحكم خلال 2–3 ثوانٍ دون فقدان الشد العضلي.', 'Lower the load under control over 2–3 seconds while keeping tension on the muscle.'],
+          ['توقف لحظة قصيرة عند نقطة الاستطالة ثم ادفع بثبات.', 'Pause briefly in the stretched position, then drive smoothly.'],
+          ['تجنب الزخم والتأرجح المبالغ فيه لتجنب تحويل الحمل عن العضلة الهدف.', 'Avoid excessive swinging that shifts load away from the target muscle.']
+        ] },
+        { h: ['كيف ترتب تمارين الجلسة؟', 'How to order exercises in a session'], ul: [
+          ['1. التمارين المركبة الثقيلة والمهارية أولًا بينما التركيز والطاقة في أعلى مستوى.', '1. Heavy compounds and high-skill lifts first while focus and energy peak.'],
+          ['2. التمارين الثانوية المتوسطة لدعم الحجم على العضلة نفسها أو المساعدة.', '2. Secondary multi-joint work next to build productive volume.'],
+          ['3. تمارين العزل والأجهزة في النهاية لتركيز الجهد بأمان حتى مع تراكم التعب.', '3. Isolation lifts and machines last so you can push effort safely despite fatigue.']
+        ] },
+        { h: ['الثبات أولًا', 'Standardize your reps'], p: [['ثبّت شكل التكرار من الأسبوع الأول للأسبوع العاشر؛ عندها فقط يعني ارتفاع الأوزان أو التكرارات تطورًا عضليًا حقيقيًا.', 'Keep your rep standard identical from week one to week ten—only then do higher weights or reps represent true muscular progression.']] }
       ]
     }
   ]

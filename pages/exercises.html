@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 
 <head>
@@ -6,13 +6,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0b0c">
   <script src="../js/init-head.js"></script>
-  <meta name="description" content="VALHAN MUSCLES — خطط تدريب ومكتبة تمارين لبناء قوتك بوعي.">
-  <title>VALHAN MUSCLES</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <meta name="description" content="VALHAN MUSCLES — خطط تدريب ومكتبة تمارين وأدوات استكشاف ومقارنة التمارين لبناء قوتك بوعي.">
+  <title>Exercises & Explorer Tools | VALHAN MUSCLES</title>
+  <link rel="icon" href="../assets/logos/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/all.min.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/header.css">
@@ -28,14 +25,14 @@
         <span>VALHAN <b>MUSCLES</b></span>
       </a>
       <nav class="nav" id="main-nav" aria-label="Main navigation">
-        <a class="" href="../index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-        <a class="" href="../pages/workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a>
-        <a class="" href="../pages/workout-builder.html" data-ar="أنشئ خطتك" data-en="Builder">أنشئ خطتك</a>
-        <a class="active" href="../pages/exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a>
-        <a href="../pages/anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a>
-        <a class="" href="../pages/academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a>
+        <a href="../index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+        <a href="workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a>
+        <a href="workout-builder.html" data-ar="أنشئ خطتك" data-en="Builder">أنشئ خطتك</a>
+        <a class="active" href="exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a>
+        <a href="anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a>
+        <a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a>
         <a href="dashboard.html" data-ar="لوحة التدريب" data-en="Dashboard">لوحة التدريب</a>
-        <a class="" href="../pages/our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a>
+        <a href="our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a>
       </nav>
       <div class="head-actions">
         <button class="icon-btn" id="lang-toggle" type="button" aria-label="Change language">EN</button>
@@ -49,14 +46,32 @@
     <section id="exercise-library">
       <section class="page-hero">
         <div class="container">
-          <span class="eyebrow">EXERCISE LIBRARY</span>
-          <h1><span data-ar="مكتبة التمارين" data-en="Exercise Library">مكتبة التمارين</span></h1>
-          <p><span data-ar="ابحث عن التمرين، اعرف العضلة المستهدفة، وافتح دليل الأداء والفيديوهات."
-              data-en="Search movements, learn target muscles, and open exercise guides and video tutorials.">ابحث عن
-              التمرين، اعرف العضلة المستهدفة، وافتح دليل الأداء والفيديوهات.</span></p>
+          <span class="eyebrow">EXERCISE LIBRARY &amp; TOOLS</span>
+          <h1><span data-ar="مكتبة وأدوات التمارين" data-en="Exercise Library &amp; Tools">مكتبة وأدوات التمارين</span></h1>
+          <p><span data-ar="ابحث عن التمرين، قارن بين التمارين، استكشف البدائل والمعدات، وافتح دليل الأداء والفيديوهات."
+              data-en="Search movements, compare exercises, explore alternatives and equipment, and open exercise guides.">ابحث عن
+              التمرين، قارن بين التمارين، استكشف البدائل والمعدات، وافتح دليل الأداء والفيديوهات.</span></p>
         </div>
       </section>
-      <section class="section">
+      <section class="section" style="padding-bottom:24px;">
+        <div class="container">
+          <nav class="section-jump-bar" aria-label="Exercise page sections">
+            <a class="btn btn-primary btn-sm" href="#exercise-grid-section">
+              <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
+              <span data-ar="مكتبة التمارين" data-en="Exercise Library">مكتبة التمارين</span>
+            </a>
+            <a class="btn btn-outline btn-sm" href="#exercise-tools">
+              <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+              <span data-ar="أدوات الاستكشاف والمقارنة" data-en="Explorer &amp; Compare Tools">أدوات الاستكشاف والمقارنة</span>
+            </a>
+            <a class="btn btn-outline btn-sm" href="anatomy.html">
+              <i class="fa-solid fa-person" aria-hidden="true"></i>
+              <span data-ar="تشريح العضلات" data-en="Muscle Anatomy">تشريح العضلات</span>
+            </a>
+          </nav>
+        </div>
+      </section>
+      <section class="section" id="exercise-grid-section" style="padding-top:10px;">
         <div class="container">
           <div class="filter-bar">
             <label class="field"><span data-ar="بحث" data-en="Search">بحث</span>
@@ -79,6 +94,83 @@
               data-en="No matching exercises.">لا توجد تمارين مطابقة.</span></p>
         </div>
       </section>
+
+      <section id="exercise-tools" class="section" style="border-top:1px solid var(--line);">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">EXERCISE EXPLORATION TOOLS</span>
+            <h2 class="section-title" data-ar="أدوات استكشاف ومقارنة التمارين" data-en="Exercise Exploration Tools">أدوات استكشاف ومقارنة التمارين</h2>
+            <p class="muted" data-ar="قارن بين تمرينين، اكتشف بدائل مقترحة حسب العضلة أو نمط الحركة، وتصفح التمارين المرتبطة بكل معدة."
+              data-en="Compare two exercises side by side, discover movement alternatives, and browse exercises mapped to each piece of equipment.">قارن بين تمرينين، اكتشف بدائل مقترحة حسب العضلة أو نمط الحركة، وتصفح التمارين المرتبطة بكل معدة.</p>
+          </div>
+
+          <div class="tools-tabs" id="tools-tabs" role="tablist" aria-label="Exercise tools filter">
+            <button type="button" class="chip" data-tool-tab="all" aria-pressed="true" data-ar="عرض الكل" data-en="Show All">عرض الكل</button>
+            <button type="button" class="chip" data-tool-tab="compare" aria-pressed="false" data-ar="مقارنة التمارين" data-en="Compare Exercises">مقارنة التمارين</button>
+            <button type="button" class="chip" data-tool-tab="alternatives" aria-pressed="false" data-ar="بدائل التمارين" data-en="Exercise Alternatives">بدائل التمارين</button>
+            <button type="button" class="chip" data-tool-tab="equipment" aria-pressed="false" data-ar="مستكشف المعدات" data-en="Equipment Explorer">مستكشف المعدات</button>
+          </div>
+
+          <div class="tools-panel-grid">
+            <article class="tools-card" id="compare-panel" data-tool-panel="compare">
+              <div class="tools-card-head">
+                <div>
+                  <span class="eyebrow">COMPARE</span>
+                  <h3 data-ar="مقارنة التمارين" data-en="Exercise Comparison">مقارنة التمارين</h3>
+                </div>
+                <span class="feature-ico"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+              </div>
+              <div class="tools-form">
+                <label class="field">
+                  <span data-ar="التمرين الأول" data-en="Exercise one">التمرين الأول</span>
+                  <select id="compare-one"></select>
+                </label>
+                <label class="field">
+                  <span data-ar="التمرين الثاني" data-en="Exercise two">التمرين الثاني</span>
+                  <select id="compare-two"></select>
+                </label>
+                <button class="btn btn-primary vc-full" id="compare-run" type="button" data-ar="قارن الآن" data-en="Compare">قارن الآن</button>
+              </div>
+              <div id="compare-result"></div>
+            </article>
+
+            <article class="tools-card" id="alternatives-panel" data-tool-panel="alternatives">
+              <div class="tools-card-head">
+                <div>
+                  <span class="eyebrow">MOVEMENT OPTIONS</span>
+                  <h3 data-ar="بدائل التمارين" data-en="Exercise Alternatives">بدائل التمارين</h3>
+                </div>
+                <span class="feature-ico"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></span>
+              </div>
+              <label class="field">
+                <span data-ar="اختر تمرينًا" data-en="Choose an exercise">اختر تمرينًا</span>
+                <select id="alternative-select"></select>
+              </label>
+              <div id="alternative-result" class="tools-result-list"></div>
+              <p class="muted" style="margin:12px 0 0; font-size:.82rem;"
+                data-ar="الاقتراحات مبنية على تشابه العضلة أو نمط الحركة، وليست بدائل متكافئة أو توصيات معتمدة من المدرب."
+                data-en="Suggestions use shared muscle or movement data. They are not guaranteed equivalents or coach-approved substitutions.">
+                الاقتراحات مبنية على تشابه العضلة أو نمط الحركة، وليست بدائل متكافئة أو توصيات معتمدة من المدرب.
+              </p>
+            </article>
+
+            <article class="tools-card" id="equipment-panel" data-tool-panel="equipment">
+              <div class="tools-card-head">
+                <div>
+                  <span class="eyebrow">GEAR EXPLORER</span>
+                  <h3 data-ar="مستكشف المعدات" data-en="Equipment Explorer">مستكشف المعدات</h3>
+                </div>
+                <span class="feature-ico"><i class="fa-solid fa-toolbox" aria-hidden="true"></i></span>
+              </div>
+              <label class="field">
+                <span data-ar="المعدة" data-en="Equipment">المعدة</span>
+                <select id="equipment-select"></select>
+              </label>
+              <div id="equipment-result" class="tools-result-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
     </section>
     <div id="exercise-detail" hidden></div>
   </main>
@@ -96,19 +188,21 @@
         <div>
           <h3 class="footer-title" data-ar="استكشف" data-en="Explore">استكشف</h3>
           <ul class="footer-links">
-            <li><a href="../pages/workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a></li>
-            <li><a href="../pages/workout-builder.html" data-ar="أنشئ خطتك" data-en="Builder">أنشئ خطتك</a></li>
-            <li><a href="../pages/exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a></li>
-            <li><a href="../pages/academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a></li>
-            <li><a href="../pages/our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a></li>
+            <li><a href="workout-plans.html" data-ar="الخطط" data-en="Plans">الخطط</a></li>
+            <li><a href="workout-builder.html" data-ar="أنشئ خطتك" data-en="Builder">أنشئ خطتك</a></li>
+            <li><a href="exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a></li>
+            <li><a href="anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a></li>
+            <li><a href="academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a></li>
+            <li><a href="nutrition.html" data-ar="السعرات والتغذية" data-en="Calories &amp; Nutrition">السعرات والتغذية</a></li>
+            <li><a href="dashboard.html" data-ar="لوحة التدريب" data-en="Dashboard">لوحة التدريب</a></li>
           </ul>
         </div>
         <div>
           <h3 class="footer-title" data-ar="فريق العمل" data-en="Our Team">فريق العمل</h3>
           <ul class="footer-links">
-            <li><a href="../pages/our-team.html" data-ar="فريق المشروع" data-en="Team Hub">فريق المشروع</a></li>
-            <li><a href="../pages/developer.html" data-ar="المطور: سيمو" data-en="Developer: Simo">المطور: سيمو</a></li>
-            <li><a href="../pages/coach.html" data-ar="المدرب: محمد حاتم" data-en="Coach: Mohamed Hatem">المدرب: محمد
+            <li><a href="our-team.html" data-ar="فريق المشروع" data-en="Team Hub">فريق المشروع</a></li>
+            <li><a href="developer.html" data-ar="المطور: سيمو" data-en="Developer: Simo">المطور: سيمو</a></li>
+            <li><a href="coach.html" data-ar="المدرب: محمد حاتم" data-en="Coach: Mohamed Hatem">المدرب: محمد
                 حاتم</a></li>
           </ul>
         </div>
