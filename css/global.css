@@ -702,63 +702,684 @@ html[dir="rtl"] .page-hero {
   }
 }
 
-/* Fixed-Identity Page Transition Overlay (Always #15151B & #FFFFFF) */
-#valhan-page-transition {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 99999 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: #15151b !important;
-  color: #ffffff !important;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms cubic-bezier(.2, .7, .2, 1);
+/* Codrops GLUE Page Transitions (zero rotation) with Stationary Illuminated Backdrop */
+html[data-valhan-entering] {
+  overflow: hidden !important;
 }
 
-#valhan-page-transition.is-active {
+html[data-valhan-entering]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 44%, var(--accent-soft), transparent 72%),
+    var(--bg);
+  pointer-events: none;
+}
+
+html[data-valhan-entering].vpt-mounted::before {
+  display: none;
+}
+
+html[data-valhan-entering]:not(.vpt-mounted) body,
+html.vpt-entering:not(.vpt-revealing) body {
+  opacity: 0;
+}
+
+html.vpt-leaving,
+html.vpt-entering {
+  overflow: hidden !important;
+}
+
+#vpt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99996;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 44%, var(--accent-soft), transparent 72%),
+    var(--bg);
+  transition: opacity 280ms cubic-bezier(.22, .61, .36, 1);
+  will-change: opacity;
+}
+
+#vpt-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 28%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 28%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: .24;
+  pointer-events: none;
+}
+
+#vpt-backdrop.is-visible {
   opacity: 1;
   pointer-events: auto;
 }
 
-#valhan-page-transition .vpt-brand {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  direction: ltr !important;
-  font-family: "Barlow Condensed", "Cairo", sans-serif !important;
-  font-weight: 800 !important;
-  font-size: clamp(1.6rem, 4vw, 2.4rem) !important;
-  letter-spacing: 2.5px !important;
-  color: #ffffff !important;
-  text-transform: uppercase !important;
-  user-select: none !important;
+#vpt-backdrop.is-instant {
+  opacity: 1;
+  transition: none;
+  pointer-events: auto;
 }
 
-#valhan-page-transition .vpt-mark {
-  width: 10px !important;
-  height: 10px !important;
-  border-radius: 99px !important;
-  background: #ffffff !important;
-  opacity: .9 !important;
+#vpt-backdrop.is-fading {
+  opacity: 0;
+  transition: opacity 620ms 120ms cubic-bezier(.22, .61, .36, 1);
+  pointer-events: none;
 }
 
-html[data-valhan-entering="1"] body::before {
-  content: "VALHAN MUSCLES";
+#valhan-page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 44%, color-mix(in srgb, var(--accent-soft) 92%, transparent), transparent 72%),
+    color-mix(in srgb, var(--bg) 96%, #050507);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .52);
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+#valhan-page-transition.is-leaving,
+#valhan-page-transition.is-holding {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 99999;
+}
+
+#valhan-page-transition.is-entering {
+  opacity: 1;
+  pointer-events: none;
+  z-index: 99997;
+}
+
+/* Phase A: Outgoing current page glues toward anchor edge (no rotation) */
+html.vpt-leaving body {
+  position: relative;
+  z-index: 99997;
+  min-height: 100dvh;
+  background: var(--bg);
+  will-change: transform, opacity;
+}
+
+html.vpt-leaving.vpt-glue-left body {
+  transform-origin: 0% 50%;
+  animation: vptGlueOut 540ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-leaving.vpt-glue-right body {
+  transform-origin: 100% 50%;
+  animation: vptGlueOut 540ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-leaving.vpt-glue-bottom body {
+  transform-origin: 50% 100%;
+  animation: vptGlueOut 540ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-leaving.vpt-glue-top body {
+  transform-origin: 50% 0%;
+  animation: vptGlueOut 540ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+/* Phase A: Incoming transition curtain slides full 100% from opposite edge */
+html.vpt-glue-left #valhan-page-transition.is-leaving {
+  animation: vptFromRight 540ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+html.vpt-glue-right #valhan-page-transition.is-leaving {
+  animation: vptFromLeft 540ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+html.vpt-glue-bottom #valhan-page-transition.is-leaving {
+  animation: vptFromTop 540ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+html.vpt-glue-top #valhan-page-transition.is-leaving {
+  animation: vptFromBottom 540ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+/* Hold phase while target document loads & fonts settle */
+#valhan-page-transition.is-holding {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Phase B: Curtain glues cleanly back into the anchored edge */
+html.vpt-glue-left #valhan-page-transition.is-entering {
+  transform-origin: 0% 50%;
+  animation: vptGlueOut 640ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-glue-right #valhan-page-transition.is-entering {
+  transform-origin: 100% 50%;
+  animation: vptGlueOut 640ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-glue-bottom #valhan-page-transition.is-entering {
+  transform-origin: 50% 100%;
+  animation: vptGlueOut 640ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+html.vpt-glue-top #valhan-page-transition.is-entering {
+  transform-origin: 50% 0%;
+  animation: vptGlueOut 640ms cubic-bezier(.42, 0, .58, 1) forwards;
+}
+
+/* Phase B: New full page slides 100% in from Right / Left / Top / Bottom over stationary backdrop */
+html.vpt-revealing body {
+  position: relative;
+  z-index: 99998;
+  min-height: 100dvh;
+  background: var(--bg);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .58);
+  will-change: transform;
+  opacity: 1;
+}
+
+html.vpt-revealing.vpt-glue-left body {
+  animation: vptFromRight 660ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+html.vpt-revealing.vpt-glue-right body {
+  animation: vptFromLeft 660ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+html.vpt-revealing.vpt-glue-bottom body {
+  animation: vptFromTop 660ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+html.vpt-revealing.vpt-glue-top body {
+  animation: vptFromBottom 660ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes vptGlueOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: .2; transform: scale(.88); }
+}
+
+@keyframes vptFromRight {
+  0% { transform: translate3d(100%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vptFromLeft {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vptFromTop {
+  0% { transform: translate3d(0, -100%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vptFromBottom {
+  0% { transform: translate3d(0, 100%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.vpt-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  user-select: none;
+}
+
+.vpt-crest {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.vpt-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+  animation: vptOrbit 5s linear infinite;
+}
+
+.vpt-ring-inner {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+}
+
+.vpt-logo {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 42%, transparent));
+}
+
+.vpt-brand {
+  direction: ltr;
+  font-family: "Barlow Condensed", "Cairo", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1;
+}
+
+.vpt-brand b {
+  color: var(--accent-hover);
+}
+
+.vpt-dest {
+  min-height: 20px;
+  font-size: .92rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .3px;
+}
+
+.vpt-beam {
+  width: 136px;
+  height: 2px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--line) 75%, transparent);
+  overflow: hidden;
+  position: relative;
+}
+
+.vpt-beam::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 55%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-hover));
+  transform: translateX(-100%);
+}
+
+#valhan-page-transition.is-leaving .vpt-beam::before {
+  animation: vptSweep 460ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+#valhan-page-transition.is-holding .vpt-beam::before {
+  animation: vptSweepLoop 850ms ease-in-out infinite;
+}
+
+@keyframes vptOrbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vptSweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(185%); }
+}
+
+@keyframes vptSweepLoop {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(140%); }
+  100% { transform: translateX(210%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-valhan-entering]::before,
+  #vpt-backdrop,
+  #valhan-page-transition {
+    display: none !important;
+  }
+}
+
+/* Home Cinematic Hook Scene Loading Intro (Theme & Accent Reactive) */
+html[data-valhan-hook-intro="active"],
+html[data-valhan-hook-intro="active"] body {
+  overflow: hidden !important;
+}
+
+html[data-valhan-hook-intro="active"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+html[data-valhan-hook-intro="active"].vhi-mounted body::before {
+  display: none;
+}
+
+#valhan-hook-intro {
   position: fixed;
   inset: 0;
   z-index: 99998;
   display: grid;
   place-items: center;
-  background: #15151b;
-  color: #ffffff;
-  font-family: "Barlow Condensed", "Cairo", sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  letter-spacing: 2.5px;
-  direction: ltr;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+#valhan-hook-intro.is-splitting {
   pointer-events: none;
+}
+
+.vhi-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  height: 50dvh;
+  background: var(--bg);
+  transition: transform 780ms cubic-bezier(.77, 0, .175, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+
+.vhi-curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: .24;
+  pointer-events: none;
+}
+
+.vhi-curtain-top {
+  top: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  background:
+    radial-gradient(ellipse 75% 90% at 50% 100%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+
+.vhi-curtain-bottom {
+  bottom: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  background:
+    radial-gradient(ellipse 75% 90% at 50% 0%, var(--accent-soft), transparent 70%),
+    var(--surface);
+}
+
+#valhan-hook-intro.is-splitting .vhi-curtain-top {
+  transform: translate3d(0, -104%, 0);
+}
+
+#valhan-hook-intro.is-splitting .vhi-curtain-bottom {
+  transform: translate3d(0, 104%, 0);
+}
+
+.vhi-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  z-index: 3;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 25%, var(--accent-hover) 50%, var(--accent) 75%, transparent 100%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 75%, transparent);
+  opacity: 0;
+  transition: transform 340ms cubic-bezier(.16, 1, .3, 1), opacity 320ms ease;
+  pointer-events: none;
+}
+
+#valhan-hook-intro.is-ignition .vhi-seam {
+  transform: translateY(-50%) scaleX(1);
+  opacity: 1;
+}
+
+#valhan-hook-intro.is-splitting .vhi-seam {
+  opacity: 0;
+}
+
+.vhi-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 24px;
+  transition: opacity 320ms ease, transform 480ms cubic-bezier(.22, 1, .36, 1);
+}
+
+#valhan-hook-intro.is-splitting .vhi-stage {
+  opacity: 0;
+  transform: scale(0.94) translate3d(0, -12px, 0);
+}
+
+.vhi-core-wrap {
+  position: relative;
+  width: min(244px, 60vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.vhi-halo {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+  animation: vhiHaloPulse 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.vhi-pulse {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 2px solid var(--accent-hover);
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+}
+
+#valhan-hook-intro.is-ignition .vhi-pulse {
+  animation: vhiShockwave 650ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+.vhi-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 26%, transparent));
+}
+
+.vhi-ring-outer {
+  transform-origin: 130px 130px;
+  animation: vhiSpinCW 22s linear infinite;
+}
+
+.vhi-ring-inner {
+  transform-origin: 130px 130px;
+  animation: vhiSpinCCW 14s linear infinite;
+}
+
+.vhi-ring-stroke {
+  stroke: color-mix(in srgb, var(--muted) 42%, var(--line));
+}
+
+.vhi-ring-accent {
+  stroke: var(--accent);
+}
+
+.vhi-progress-track {
+  stroke: color-mix(in srgb, var(--line) 85%, transparent);
+}
+
+.vhi-progress-arc {
+  stroke: var(--accent-hover);
+  transform-origin: 130px 130px;
+  transform: rotate(-90deg);
+  transition: stroke-dashoffset 60ms linear;
+}
+
+.vhi-v-stroke {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: vhiDrawV 950ms cubic-bezier(.65, 0, .35, 1) 120ms forwards;
+}
+
+.vhi-v-accent {
+  fill: none;
+  stroke: var(--accent-hover);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: vhiDrawVAccent 850ms cubic-bezier(.65, 0, .35, 1) 380ms forwards;
+}
+
+.vhi-v-fill {
+  fill: var(--accent);
+  opacity: 0;
+  animation: vhiFadeFill 520ms ease 860ms forwards;
+}
+
+.vhi-node {
+  fill: var(--accent-hover);
+}
+
+.vhi-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vhi-counter-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  direction: ltr;
+  font-family: "Barlow Condensed", var(--font), sans-serif;
+  line-height: 1;
+}
+
+.vhi-counter {
+  font-weight: 800;
+  font-size: clamp(2.5rem, 5.2vw, 3.6rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+.vhi-counter-unit {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--accent-hover);
+}
+
+.vhi-brand-mask,
+.vhi-tag-mask {
+  overflow: hidden;
+}
+
+.vhi-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+  font-family: "Barlow Condensed", var(--font), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.45rem, 3.4vw, 2.25rem);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text);
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+  animation: vhiMaskRise 650ms cubic-bezier(.16, 1, .3, 1) 420ms forwards;
+}
+
+.vhi-brand b {
+  color: var(--accent-hover);
+}
+
+.vhi-tagline {
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--muted);
+  letter-spacing: .5px;
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+  animation: vhiMaskRise 650ms cubic-bezier(.16, 1, .3, 1) 580ms forwards;
+}
+
+.vhi-status {
+  min-height: 22px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--accent-hover);
+  letter-spacing: .4px;
+  transition: opacity 220ms ease;
+}
+
+@keyframes vhiSpinCW {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vhiSpinCCW {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes vhiDrawV {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes vhiDrawVAccent {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes vhiFadeFill {
+  to { opacity: .2; }
+}
+
+@keyframes vhiHaloPulse {
+  0%, 100% { transform: scale(.94); opacity: .65; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes vhiShockwave {
+  0% { opacity: .85; transform: scale(.72); }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+
+@keyframes vhiMaskRise {
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-valhan-hook-intro="active"] body::before,
+  #valhan-hook-intro {
+    display: none !important;
+  }
 }
 
 /* Settings Modal & Personalization Controls */

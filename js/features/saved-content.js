@@ -81,7 +81,10 @@
       const url = window.ValhanExerciseImage(ex.id);
       if (url) return url;
     }
-    if (ex.image) return `${root}/assets/images/exercises/${ex.image}`;
+    if (ex.image) {
+      const rel = ex.image.startsWith('exesice new/') ? encodeURI(ex.image) : `exercises/${ex.image}`;
+      return `${root}/assets/images/${rel}`;
+    }
     return window.ValhanExercisePlaceholder || FALLBACK_SVG;
   }
 

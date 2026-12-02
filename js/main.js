@@ -2,7 +2,6 @@
   'use strict';
 
   const TRANSITION_KEY = 'valhan-nav-transition';
-  const HOOK_SEEN_KEY = 'valhan-hook-seen';
 
   const lang = () => {
     if (window.ValhanSettings) return window.ValhanSettings.get().lang;
@@ -81,6 +80,7 @@
     'الساعد': 'Forearms',
     'الساعدين': 'Forearms',
     'الظهر': 'Back',
+    'منتصف الظهر': 'Mid Back',
     'أسفل الظهر': 'Lower Back',
     'الأرجل': 'Legs',
     'خلفية الرجل': 'Hamstrings',
@@ -90,6 +90,7 @@
     'المؤخرة': 'Glutes',
     'السمانة': 'Calves',
     'البطن': 'Core & Abs',
+    'البطن الجانبية': 'Obliques',
     'عضلات البطن': 'Core & Abs',
     'الجذع': 'Core & Abs',
     'الكارديو': 'Cardio'
@@ -463,25 +464,26 @@
   const year = document.getElementById('current-year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Hook Scene first-visit spotlight (non-blocking, motion-safe)
+  // Hook Scene motion fallback when reduced motion is active
   function initHookScene() {
     if (document.body.dataset.page !== 'home') return;
     const hookHero = document.querySelector('.hook-hero');
     if (!hookHero) return;
-    try {
-      const seen = sessionStorage.getItem(HOOK_SEEN_KEY);
-      if (!seen) {
-        hookHero.classList.add('is-first-visit');
-        sessionStorage.setItem(HOOK_SEEN_KEY, '1');
-      }
-    } catch {}
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hookHero.classList.add('vhi-hero-reveal');
+    }
   }
   initHookScene();
 
-  // Fixed-Identity Page Transitions (#15151B background, #FFFFFF text)
+  // Codrops GLUE Page Transitions (4 directions, zero rotation) with Stationary Illuminated Backdrop (~1s load-ready reveal)
   function initPageTransitions() {
+    const root = document.documentElement;
+    const SLIDE_INDEX_KEY = 'valhan-nav-slide-idx';
+    const DIRS = ['glue-left', 'glue-right', 'glue-bottom', 'glue-top'];
+    const DIR_CLASSES = DIRS.map(d => `vpt-${d}`);
     const reducedMotion = typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const assetRoot = (document.body.dataset.root || '.').replace(/\/+$/, '');
 
     const normalizePath = pathname => {
       let clean = String(pathname || '/').replace(/\/+$/, '') || '/';
@@ -489,43 +491,164 @@
       return clean;
     };
 
+    const isHomePath = pathname => {
+      const clean = normalizePath(pathname);
+      return clean === '/' || clean === '';
+    };
+
+    const nextSlideDir = () => {
+      try {
+        const idx = Number(sessionStorage.getItem(SLIDE_INDEX_KEY) || '0') || 0;
+        const dir = DIRS[idx % DIRS.length];
+        sessionStorage.setItem(SLIDE_INDEX_KEY, String((idx + 1) % DIRS.length));
+        return dir;
+      } catch {
+        return 'glue-left';
+      }
+    };
+
+    const extractLabel = link => {
+      const arLabel = link.dataset?.ar;
+      const enLabel = link.dataset?.en;
+      if (arLabel || enLabel) return t(arLabel || enLabel, enLabel || arLabel);
+      const titleEl = link.querySelector('.nav-dd-title, .card-title, h3, strong, span');
+      const raw = (titleEl ? titleEl.textContent : link.textContent) || '';
+      return raw.replace(/\s+/g, ' ').trim().slice(0, 42);
+    };
+
+    const onHomePage = document.body.dataset.page === 'home' || isHomePath(window.location.pathname);
+
+    let backdrop = document.getElementById('vpt-backdrop');
+    if (!backdrop && !reducedMotion) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'vpt-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      root.appendChild(backdrop);
+    }
+
     let overlay = document.getElementById('valhan-page-transition');
-    if (!overlay) {
+    if (!overlay && !reducedMotion) {
       overlay = document.createElement('div');
       overlay.id = 'valhan-page-transition';
       overlay.setAttribute('aria-hidden', 'true');
-      overlay.innerHTML = '<span class="vpt-brand"><span class="vpt-mark"></span><span>VALHAN MUSCLES</span></span>';
-      document.body.appendChild(overlay);
+      overlay.innerHTML = `
+        <div class="vpt-stage">
+          <div class="vpt-crest">
+            <span class="vpt-ring"></span>
+            <span class="vpt-ring-inner"></span>
+            <img class="vpt-logo" src="${assetRoot}/assets/logos/valhan-v-transparent-sm.webp" alt="">
+          </div>
+          <div class="vpt-brand">VALHAN <b>MUSCLES</b></div>
+          <div class="vpt-dest" id="vpt-dest"></div>
+          <div class="vpt-beam"></div>
+        </div>
+      `;
+      root.appendChild(overlay);
     }
 
-    const clearEntering = () => {
-      try { sessionStorage.removeItem(TRANSITION_KEY); } catch {}
-      delete document.documentElement.dataset.valhanEntering;
-      overlay.classList.remove('is-active');
+    const setDestLabel = text => {
+      const destEl = overlay?.querySelector('#vpt-dest');
+      if (destEl) destEl.textContent = text || '';
     };
 
-    if (document.documentElement.dataset.valhanEntering === '1' && !reducedMotion) {
-      overlay.classList.add('is-active');
-      delete document.documentElement.dataset.valhanEntering;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          overlay.classList.remove('is-active');
-          try { sessionStorage.removeItem(TRANSITION_KEY); } catch {}
-        });
+    let holdTimer = 0;
+    let enterTimer = 0;
+    let failsafeTimer = 0;
+    let navigating = false;
+
+    const clearAll = () => {
+      clearTimeout(holdTimer);
+      clearTimeout(enterTimer);
+      clearTimeout(failsafeTimer);
+      navigating = false;
+      try { sessionStorage.removeItem(TRANSITION_KEY); } catch {}
+      delete root.dataset.valhanEntering;
+      root.classList.remove(
+        'vpt-mounted', 'vpt-entering', 'vpt-leaving', 'vpt-revealing',
+        ...DIR_CLASSES
+      );
+      if (backdrop) {
+        backdrop.classList.remove('is-visible', 'is-instant', 'is-fading');
+      }
+      if (overlay) {
+        overlay.classList.remove('is-entering', 'is-holding', 'is-leaving');
+      }
+    };
+
+    let pendingState = null;
+    try {
+      const rawPending = sessionStorage.getItem(TRANSITION_KEY);
+      if (rawPending) {
+        try {
+          pendingState = JSON.parse(rawPending);
+        } catch {
+          pendingState = { dir: DIRS.includes(rawPending) ? rawPending : 'glue-left', label: '' };
+        }
+      }
+    } catch {}
+
+    const rawEnterDir = root.dataset.valhanEntering || pendingState?.dir;
+    const enterDir = DIRS.includes(rawEnterDir) ? rawEnterDir : null;
+
+    if (!onHomePage && enterDir && !reducedMotion && overlay && backdrop) {
+      const dirClass = `vpt-${enterDir}`;
+      setDestLabel(pendingState?.label || '');
+      backdrop.classList.add('is-instant');
+      overlay.classList.add('is-holding');
+      root.classList.add('vpt-mounted', 'vpt-entering', dirClass);
+      delete root.dataset.valhanEntering;
+      try { sessionStorage.removeItem(TRANSITION_KEY); } catch {}
+
+      let revealed = false;
+      const runReveal = () => {
+        if (revealed) return;
+        revealed = true;
+        clearTimeout(holdTimer);
+        overlay.classList.remove('is-holding');
+        overlay.classList.add('is-entering');
+        backdrop.classList.remove('is-instant');
+        backdrop.classList.add('is-fading');
+        root.classList.add('vpt-revealing');
+        enterTimer = setTimeout(clearAll, 700);
+      };
+
+      const startedAt = performance.now();
+      const MIN_HOLD_MS = 850;
+
+      const waitFonts = document.fonts?.ready
+        ? Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 700))])
+        : Promise.resolve();
+
+      const waitLoad = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise(res => {
+            window.addEventListener('load', res, { once: true });
+            setTimeout(res, 1100);
+          });
+
+      Promise.all([waitFonts, waitLoad]).then(() => {
+        const elapsed = performance.now() - startedAt;
+        const remaining = Math.max(0, MIN_HOLD_MS - elapsed);
+        holdTimer = setTimeout(() => {
+          requestAnimationFrame(() => requestAnimationFrame(runReveal));
+        }, remaining);
       });
-      setTimeout(clearEntering, 600);
+
+      failsafeTimer = setTimeout(clearAll, 2600);
     } else {
-      clearEntering();
+      clearAll();
     }
 
-    // Ensure browser back/forward (bfcache) or tab restoration never leaves overlay stuck
-    window.addEventListener('pageshow', clearEntering);
+    // Ensure browser back/forward (bfcache) or tab restoration never leaves transition active
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) clearAll();
+    });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') clearEntering();
+      if (document.visibilityState === 'visible' && navigating) clearAll();
     });
 
     document.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0) return;
+      if (navigating || event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
       const link = event.target.closest('a[href]');
@@ -550,7 +673,6 @@
 
       if (isSamePage) {
         if (url.hash) {
-          // Allow native or smooth hash navigation on the same page without triggering transition screen
           return;
         }
         event.preventDefault();
@@ -558,14 +680,38 @@
         return;
       }
 
-      if (reducedMotion) return;
+      // Never trigger the cross-page curtain when navigating TO the Home page (Home plays its own Hook Scene)
+      if (isHomePath(url.pathname)) {
+        try { sessionStorage.removeItem(TRANSITION_KEY); } catch {}
+        return;
+      }
+
+      if (reducedMotion || !overlay || !backdrop) return;
 
       event.preventDefault();
-      try { sessionStorage.setItem(TRANSITION_KEY, '1'); } catch {}
-      overlay.classList.add('is-active');
+      navigating = true;
+
+      const dir = nextSlideDir();
+      const label = extractLabel(link);
+      setDestLabel(label);
+
+      try {
+        sessionStorage.setItem(TRANSITION_KEY, JSON.stringify({ dir, label }));
+      } catch {}
+
+      root.classList.remove(
+        'vpt-entering', 'vpt-revealing',
+        ...DIR_CLASSES
+      );
+      root.classList.add('vpt-leaving', `vpt-${dir}`);
+      backdrop.classList.remove('is-instant', 'is-fading');
+      backdrop.classList.add('is-visible');
+      overlay.classList.remove('is-entering', 'is-holding');
+      overlay.classList.add('is-leaving');
+
       setTimeout(() => {
         window.location.href = url.href;
-      }, 110);
+      }, 540);
     });
   }
 

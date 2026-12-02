@@ -252,6 +252,104 @@ window.ValhanArticles = {
         ] },
         { h: ['الثبات أولًا', 'Standardize your reps'], p: [['ثبّت شكل التكرار من الأسبوع الأول للأسبوع العاشر؛ عندها فقط يعني ارتفاع الأوزان أو التكرارات تطورًا عضليًا حقيقيًا.', 'Keep your rep standard identical from week one to week ten—only then do higher weights or reps represent true muscular progression.']] }
       ]
+    },
+    {
+      slug: 'gym-equipment-guide', cat: 'training', difficulty: 'beginner', min: 6,
+      related: ['hypertrophy-technique', 'signs-training-right', 'choose-split'],
+      cta: ['exercises.html', 'استكشف المعدات والتمارين', 'Explore Equipment & Exercises'],
+      title: ['دليل معدات الجيم: الأوزان الحرة مقابل الأجهزة والكابلات', 'Gym Equipment Guide: Free Weights vs Machines & Cables'],
+      intro: ['الاختلاف بين البار والدمبل والأجهزة والكابلات لا يعني أن أحدها «أفضل مطلقًا»؛ لكل أداة دور ذكي يخدم هدفك ومستواك.', 'Barbells, dumbbells, machines, and cables are not rivals—each tool solves a different mechanical need depending on your goal and experience.'],
+      sections: [
+        { h: ['الأوزان الحرة (البار والدمبل)', 'Free weights (Barbells & Dumbbells)'], p: [['تمنحك حرية حركة كاملة وتدرّب عضلات التثبيت والتوازن إلى جانب العضلة الرئيسية. البار ممتاز للأوزان الثقيلة والتقدم الرقمي الدقيق، بينما يعالج الدمبل تفاوت القوة بين الجانبين.', 'Free weights teach balance and recruit stabilizing muscles alongside the prime mover. Barbells excel for heavy loading and precise progression, while dumbbells fix side-to-side imbalances.']], ul: [
+          ['البار: مثالي للتمارين المركبة الأساسية مثل البنش والسكوات والتجديف.', 'Barbell: ideal for foundational compounds like presses, squats, and rows.'],
+          ['الدمبل: يمنح مدى حركي أوسع وحرية لمفصل الكتف والرسغ.', 'Dumbbells: allow natural joint paths and deeper stretch.'],
+          ['يحتاج تركيزًا أعلى في التوازن خاصة عند الاقتراب من الإجهاد.', 'Demands higher coordination when approaching fatigue.']
+        ] },
+        { h: ['الأجهزة الموجهة (Machines)', 'Selectorized & Plate-Loaded Machines'], p: [['تثبّت المسار الحركي وتلغي عبء التوازن، ما يسمح لك بالتركيز الكامل على عصر العضلة المستهدفة والوصول لأقصى جهد بأمان أعلى.', 'Machines lock the movement path and remove balance demands, letting you direct effort cleanly into the target muscle and push safely close to failure.']], ul: [
+          ['ممتازة للمبتدئين لتعلّم النمط الحركي بسرعة وأمان.', 'Great for beginners learning clean movement patterns safely.'],
+          ['مناسبة جدًا لتمارين النهاية والعزل عندما يكون الجسد متعبًا.', 'Ideal late in sessions when systemic fatigue is already high.'],
+          ['ضبط ارتفاع المقعد والذراع ضروري ليطابق محور الجهاز محور مفصلك.', 'Adjusting seat height and lever arms so the cam aligns with your joint is essential.']
+        ] },
+        { h: ['الكابلات (Cables)', 'Cable Stations'], p: [['توفر شدًا مستمرًا على العضلة طوال مدى الحركة عكس بعض الأوزان الحرة التي يقل فيها التوتر في جزء من الحركة.', 'Cables maintain steady tension across the entire range of motion, unlike free weights where gravity drops resistance at certain angles.']], ul: [
+          ['تتيح ضبط زاوية السحب لتطابق اتجاه ألياف العضلة.', 'Let you match pull angles directly to muscle fiber orientation.'],
+          ['مرونة عالية لتمارين الصدر والكتف الجانبي والظهر والذراعين.', 'Versatile for flyes, lateral raises, rows, and arm isolation.']
+        ] }
+      ]
+    },
+    {
+      slug: 'bad-foods-pitfalls', cat: 'nutrition', difficulty: 'beginner', min: 6, disc: true,
+      related: ['healthy-eating-blueprint', 'calories-energy-balance', 'food-labels'],
+      cta: ['nutrition.html', 'احسب احتياجك وخطتك الغذائية', 'Open Nutrition Center'],
+      title: ['الأكل السيء والعادات التي تهدم نتائج التمرين (وبدائلها)', 'Diet Pitfalls That Sabotage Your Training (And Smart Swaps)'],
+      intro: ['المشكلة نادرًا ما تكون في وجبة مفتوحة مرة في الأسبوع، بل في السعرات السريعة والمخفية التي ترفع الطاقة الداخلة دون شبع أو تغذية حقيقية.', 'Progress is rarely ruined by an occasional treat; it is eroded daily by calorie-dense, low-satiety habits that leave you hungry and under-recovered.'],
+      sections: [
+        { h: ['أبرز مصادر السعرات المخفية', 'Biggest hidden calorie traps'], ul: [
+          ['السعرات السائلة: المشروبات الغازية، القهوة المحلاة بالكريمة، والعصائر المعبأة ترفع السعرات دون أي إحساس بالشبع.', 'Liquid calories: sodas, sugary coffee drinks, and bottled juices add hundreds of calories with near-zero fullness.'],
+          ['الزيوت والصوصات الثقيلة: ملعقة زيت أو مايونيز زائدة قد تضيف 120–180 كالوري لوجبة تبدو «خفيفة».', 'Heavy oils and sauces: extra cooking oil or creamy dressings quietly add 150+ calories to an otherwise light meal.'],
+          ['المخبوزات والوجبات المقلية العميقة: تجمع بين الكربوهيدرات المكررة والدهون المتحولة، فترفع الطاقة سريعًا ثم تتركك خاملًا وجائعًا.', 'Deep-fried snacks and pastries: combine refined flour with heavy fats, spiking hunger quickly after a short energy crash.']
+        ], fig: 'balance', cap: ['السعرات العالية من أطعمة قليلة الشبع تصنع فائضًا غير مقصود', 'Low-satiety calorie-dense foods easily create an unintended surplus'] },
+        { h: ['خرافة الحرمان التام مقابل قاعدة 80/20', 'All-or-nothing restriction vs 80/20 balance'], p: [['المنع القاسي يقود غالبًا لنوبات شراهة تعيدك لنقطة الصفر. خصص 80–90% من أكلك لمصادر طبيعية غنية بالبروتين والألياف، واترك 10–20% بوعي ضمن سعراتك.', 'Extreme restriction often triggers rebound binge cycles. Anchor 80–90% of intake on whole protein- and fiber-rich foods while fitting 10–20% flexible treats mindfully.']] },
+        { h: ['بدائل عملية سريعة', 'Practical everyday swaps'], code: 'مشروب غازي أو عصير محلى  ← ماء بارد / صودا لايت / فاكهة كاملة\nبطاطس مقلية بالزيت       ← بطاطس مشوية بالفرن أو Air Fryer بتوابل\nسناكس وحلويات سريعة       ← زبادي يوناني + فاكهة + رشة قرفة أو مكسرات\nصوصات دسمة ثقيلة          ← مستردة، زبادي متبل، ليمون وخل أعشاب' }
+      ]
+    },
+    {
+      slug: 'healthy-eating-blueprint', cat: 'nutrition', difficulty: 'beginner', min: 7, disc: true,
+      related: ['bad-foods-pitfalls', 'macronutrients', 'recovery-sleep'],
+      cta: ['nutrition.html', 'اكتشف حاسبة التغذية المتوازنة', 'Open Calorie & Nutrition Guide'],
+      title: ['خريطة الأكل الصحي: كيف تبني وجبة متكاملة للعضلات والطاقة؟', 'Healthy Eating Blueprint: Building Balanced Muscle-Friendly Meals'],
+      intro: ['الأكل الصحي للاعب الحديد لا يعني طعامًا مملًا أو معقدًا؛ السر في تجميع الطبق من أربعة عناصر واضحة تناسب ميزانيتك وأكل البيت.', 'Healthy fitness nutrition does not require bland meals or expensive supplements—just a simple four-part plate built from everyday whole foods.'],
+      sections: [
+        { h: ['قاعدة الطبق الرياضي المتوازن', 'The four-part athlete plate'], ul: [
+          ['ربع إلى ثلث الطبق بروتين صافي: صدر دجاج، لحم قليل الدهن، سمك، تونة، بيض، جبن قريش، زبادي يوناني، أو عدس وفول.', 'Protein anchor: chicken breast, lean beef, fish, eggs, cottage cheese, Greek yogurt, or lentils.'],
+          ['ربع إلى نصف الطبق كربوهيدرات نظيفة حسب نشاطك: أرز، شوفان، بطاطس، بطاطا حلوة، خبز حبوب كاملة، أو فاكهة.', 'Smart carbs scaled to activity: rice, oats, potatoes, sweet potatoes, whole-grain bread, or fruit.'],
+          ['خضروات ملونة في كل وجبة: تمنحك الألياف للشبع، الفيتامينات، وتسهّل الهضم وامتصاص العناصر.', 'Colorful vegetables: supply fiber for fullness, micronutrients, and smooth digestion.'],
+          ['دهون صحية بكمية موزونة: زيت زيتون، أفوكادو، صفار بيض، أو حفنة مكسرات لدعم الهرمونات والمفاصل.', 'Measured healthy fats: olive oil, egg yolks, avocado, or a small handful of nuts for hormone support.']
+        ], fig: 'macros', cap: ['توزيع العناصر يضمن طاقة التمرين وبناء الأنسجة والشبع', 'Balancing protein, carbs, and fat supports performance and fullness'] },
+        { h: ['ماذا تأكل قبل التمرين وبعده؟', 'Pre-workout and post-workout simplicity'], p: [['قبل التمرين بـ 60–90 دقيقة ركّز على كربوهيدرات سهلة الهضم مع بروتين خفيف ودهون قليلة لتجنب الثقل. بعد التمرين خلال ساعتين تناول وجبة طبيعية فيها بروتين وكربوهيدرات لتعويض الجلايكوجين وبدء التعافي.', '60–90 minutes pre-workout, prioritize easily digested carbs plus light protein and low fat. Within a couple of hours post-workout, have a solid protein-and-carb meal to refuel and recover.']], code: 'قبل التمرين: موزة + زبادي يوناني أو شوفان بحليب خفيف\nبعد التمرين: أرز + صدر دجاج أو سمك مشوي + طبق سلطة خضراء' },
+        { h: ['الماء والانتظام', 'Hydration and consistency'], p: [['الجفاف البسيط يخفض القوة والتركيز سريعًا. اجعل شرب الماء عادة موزعة طوال اليوم خصوصًا قبل وأثناء التمرين، ولا تنتظر العطش الشديد.', 'Even mild dehydration drops strength and focus quickly. Spread water intake evenly across the day rather than chugging it right before bed.']] }
+      ]
+    },
+    {
+      slug: 'cardio-fat-loss-muscle', cat: 'science', difficulty: 'intermediate', min: 6,
+      related: ['calories-energy-balance', 'recovery-sleep', 'bmr-tdee'],
+      cta: ['nutrition.html', 'احسب إنفاقك اليومي وسعراتك', 'Calculate TDEE & Calories'],
+      title: ['الدليل الذكي للكارديو: كيف تحرق الدهون وتحافظ على عضلاتك؟', 'Smart Cardio Guide: Burn Fat Without Hurting Muscle Growth'],
+      intro: ['الكارديو أداة رائعة للقلب واللياقة وزيادة حرق الطاقة، لكنه إذا أُسيء توقيته أو المبالغة فيه قد يزاحم استشفاء عضلاتك.', 'Cardio boosts heart health, work capacity, and daily calorie burn—yet poorly timed or excessive cardio can eat into recovery and leg strength.'],
+      sections: [
+        { h: ['LISS أم HIIT: أيهما يناسبك؟', 'LISS vs HIIT: Choosing the right gear'], ul: [
+          ['كارديو منخفض إلى متوسط الشدة (LISS / Zone 2): مثل المشي السريع على مائل أو الدراجة الثابتة بنبض يسمح بالكلام بجمل قصيرة. سهل التعافي ولا يرهق المفاصل أو الساقين.', 'Low-to-moderate steady state (LISS / Zone 2): brisk incline walking or steady cycling at a conversational pace. Easy to recover from with minimal soreness.'],
+          ['الكارديو المتقطع عالي الشدة (HIIT): جولات قصيرة عنيفة تتبعها راحة. يختصر الوقت ويرفع اللياقة اللاهوائية لكنه يستهلك الجهاز العصبي ويشبه تمرين أرجل ثقيل.', 'High-intensity intervals (HIIT): short all-out bursts with rest. Time-efficient for conditioning, yet neurally taxing and similar to heavy lower-body fatigue.']
+        ] },
+        { h: ['أفضل توقيت وكمية للكارديو', 'Best timing and weekly dose'], ul: [
+          ['اجعل تمارين الحديد أولًا عندما تكون طاقتك في قمتها، ثم نفّذ الكارديو بعد الحديد أو في يوم منفصل.', 'Prioritize resistance training first while energy is fresh; perform cardio after lifting or on separate days.'],
+          ['نقطة بداية متوازنة: 2–4 حصص أسبوعيًا لمدة 20–35 دقيقة لكل حصة، أو استهدف 8,000–10,000 خطوة يوميًا.', 'A balanced baseline is 2–4 weekly sessions of 20–35 minutes, paired with 8,000–10,000 daily steps.'],
+          ['لا تحاول حرق دهون سوء التغذية بساعات كارديو طويلة؛ العجز الغذائي المعتدل أسهل وألطف على العضلات.', 'Never try to out-run a poor diet with endless cardio—moderate calorie control preserves far more muscle.']
+        ], fig: 'recovery', cap: ['الكمية الصحيحة من الكارديو تدعم الاستشفاء وتزيد لياقة العمل بين المجموعات', 'Well-dosed cardio improves between-set recovery without overloading fatigue'] },
+        { h: ['سلاح الـ NEAT الصامت', 'The quiet power of daily steps (NEAT)'], p: [['المشي اليومي والحركة خارج الجيم تحرق مئات السعرات أسبوعيًا دون أي ضغط عصبي أو إعاقة لنمو عضلات الأرجل.', 'Daily walking outside the gym burns substantial energy every week without stressing joints or blunting leg hypertrophy.']] }
+      ]
+    },
+    {
+      slug: 'signs-training-right', cat: 'basics', difficulty: 'beginner', min: 6,
+      related: ['hypertrophy-technique', 'progressive-overload', 'rpe-rir-effort'],
+      cta: ['anatomy.html', 'راجع العضلات المستهدفة لكل تمرين', 'Inspect Muscle Anatomy'],
+      title: ['كيف تعرف أنك تتمرن بشكل صحيح؟ 7 علامات حقيقية للتقدم', 'How to Know You Are Training Correctly: 7 Real Signs'],
+      intro: ['العرق الغزير أو ألم العضلات المبرح في اليوم التالي ليسا مقياسًا لجودة التمرين. إليك الإشارات الفعلية التي تؤكد أنك على المسار الصحيح.', 'Heavy sweating or crippling soreness the next day are unreliable metrics. Here are seven concrete signs that prove your training is genuinely working.'],
+      sections: [
+        { h: ['الـ 7 علامات الحقيقية', 'The 7 reliable indicators'], ul: [
+          ['1. تحس بالشد في العضلة الهدف لا في المفصل: مثلًا تشعر بالصدر في البنش لا بآلام حادة في الكتف الأمامي.', '1. Tension lands in the target muscle, not sharp joint pain.'],
+          ['2. ثبات التكنيك في آخر عدّتين: تتباطأ السرعة لصعوبة الوزن مع بقاء المسار نظيفًا دون تأرجح عشوائي.', '2. Form holds on the final reps: bar speed slows naturally without wild swinging.'],
+          ['3. تطور الأرقام عبر الأسابيع: زيادة عدة واحدة أو كيلو صغير بنفس الأداء النظيف دليل نمو حقيقي.', '3. Logbook numbers trend upward over weeks using the same strict rep standard.'],
+          ['4. مدى حركي كامل وتحكم في النزول: لا تقصّر الحركة كلما زاد الوزن.', '4. Full controlled range of motion stays consistent even as loads climb.'],
+          ['5. تعافٍ بين الحصص دون آلام مزمنة: تصل لحصتك التالية وأنت مستعد بدنيًا لا محطم.', '5. You recover cleanly between sessions without nagging tendon aches.'],
+          ['6. توازن الضخ العضلي والاتصال العصبي: تشعر بالعضلة تعمل بوضوح خلال المجموعة.', '6. Mind-muscle connection and blood pump match the muscles the lift is meant to train.'],
+          ['7. انتظام الطاقة والنوم والشهية: إشارة أن حجمك التدريبي مناسب لقدرة جسمك على التكيّف.', '7. Stable sleep, drive, and recovery prove your training volume matches your recovery capacity.']
+        ], fig: 'overload', cap: ['ثبات جودة الأداء مع صعود الأرقام هو أصدق برهان على صحة تدريبك', 'Consistent rep standards paired with rising numbers are the clearest proof of real progress'] },
+        { h: ['إشارات تحذيرية تستدعي التعديل', 'Red flags that call for adjustment'], ul: [
+          ['ألم وخزي حاد داخل المفصل أو الوتر أثناء الحركة — أوقف التمرين وصحّح الزاوية أو خفف الحمل.', 'Sharp pinching inside a joint or tendon—stop, adjust setup, or reduce load.'],
+          ['تغيير شكل التمرين تمامًا كل أسبوع بحثًا عن وزن أثقل على حساب المدى الحركي.', 'Changing technique every week just to lift heavier with shorter range of motion.'],
+          ['مقارنة أوزانك بغيرك بدل مقارنة أدائك اليوم بأدائك قبل شهر.', 'Comparing your lifts to others instead of comparing yourself to last month.']
+        ] }
+      ]
     }
   ]
 };

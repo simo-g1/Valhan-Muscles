@@ -58,12 +58,31 @@
     metaTheme.setAttribute('content', resolvedTheme === 'light' ? '#F4F5F7' : '#0B0B0E');
   }
 
-  // Check if arriving via an internal page transition
+  // Detect Home page vs internal sub-pages
+  const cleanPath = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+  const isHomePage = cleanPath === '/' || cleanPath.endsWith('/index.html');
+
   try {
     const reduced = typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced && sessionStorage.getItem(TRANSITION_KEY) === '1') {
-      root.dataset.valhanEntering = '1';
+    if (isHomePage) {
+      sessionStorage.removeItem(TRANSITION_KEY);
+      if (!reduced) {
+        root.dataset.valhanHookIntro = 'active';
+      }
+    } else if (!reduced) {
+      const raw = sessionStorage.getItem(TRANSITION_KEY);
+      if (raw) {
+        const VALID_DIRS = ['glue-left', 'glue-right', 'glue-bottom', 'glue-top'];
+        let dir = 'glue-left';
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && VALID_DIRS.includes(parsed.dir)) dir = parsed.dir;
+        } catch {
+          if (VALID_DIRS.includes(raw)) dir = raw;
+        }
+        root.dataset.valhanEntering = dir;
+      }
     }
   } catch {}
 })();

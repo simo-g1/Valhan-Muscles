@@ -34,7 +34,9 @@
 
   const imageFor = id => {
     const img = exercises.find(item => item.id === id)?.image;
-    return img ? `${root}/assets/images/exercises/${img}` : PLACEHOLDER_SVG;
+    if (!img) return PLACEHOLDER_SVG;
+    const rel = img.startsWith('exesice new/') ? encodeURI(img) : `exercises/${img}`;
+    return `${root}/assets/images/${rel}`;
   };
   window.ValhanExercisePlaceholder = PLACEHOLDER_SVG;
   window.ValhanExerciseImage = imageFor;
@@ -74,12 +76,12 @@
             </button>
             <p>${t('حفظ التمرين', 'Save Exercise')}</p>
           </div>
-          <p>${esc(exercise.how)}</p>
+          <p>${esc(ar() ? (exercise.instructions?.ar || exercise.how) : (exercise.instructions?.en || exercise.how))}</p>
           <div class="badge-row"><span class="tag">${esc(muscleName(exercise))}</span><span class="tag">${esc(exercise.equipment)}</span><span class="tag">${esc(exercise.target)}</span></div>
           <h3>${t('خطوات الأداء', 'Execution cues')}</h3>
           <ol>
             <li>${t('اضبط الجهاز أو وضع البداية بما يناسبك.', 'Set up the machine and starting position.')}</li>
-            <li>${t(exercise.how, 'Move through a controlled range of motion.')}</li>
+            <li>${esc(ar() ? (exercise.instructions?.ar || exercise.how) : (exercise.instructions?.en || 'Move through a controlled range of motion.'))}</li>
             <li>${t('حافظ على التحكم في مرحلة الرجوع وتوقف إذا شعرت بألم.', 'Control the return and stop if you feel pain.')}</li>
           </ol>
           <div class="video-list"><h3>${t('فيديوهات توضيحية', 'Video tutorials')}</h3>
@@ -189,7 +191,8 @@
       const id = item.id;
       const matches = exercises.filter(x => {
         const eq = rawEquipText(x).toLowerCase();
-        return eq.includes(q) || (enQ && eq.includes(enQ)) || eq.includes(id.replaceAll('-', ' ')) || eq === id;
+        const opts = x.equipmentOptions || [];
+        return opts.includes(id) || eq.includes(q) || (enQ && eq.includes(enQ)) || eq.includes(id.replaceAll('-', ' ')) || eq === id;
       });
       equipResult.innerHTML = matches.length
         ? matches.map(x => `
