@@ -85,4 +85,16 @@
       }
     }
   } catch {}
+
+  // Shared integration point: init-head.js is included by the site's HTML pages.
+  // Wait for deferred content scripts to finish before loading assistant.js so it
+  // can use the existing exercise/article data without delaying first paint.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('[data-valhan-assistant-loader]')) return;
+    const siteRoot = (document.body?.dataset.root || '.').replace(/\/+$/, '');
+    const loader = document.createElement('script');
+    loader.src = `${siteRoot}/js/features/assistant-loader.js`;
+    loader.dataset.valhanAssistantLoader = 'true';
+    document.head.append(loader);
+  }, { once: true });
 })();
