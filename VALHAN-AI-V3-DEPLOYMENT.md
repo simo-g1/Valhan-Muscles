@@ -2,30 +2,23 @@
 
 ## Current integration status
 
-The site remains static Vanilla HTML/CSS/JavaScript hosted on GitHub Pages. Shared `js/init-head.js` integration loads `js/features/assistant-loader.js` at DOMContentLoaded; the loader loads the assistant after page data scripts, and `assistant.js` lazy-loads `css/assistant.css` once. The UI defaults to Mock Mode and its local answer path intentionally does not issue a network request.
+- **Shared bootstrap & lazy assistant loading:** `js/init-head.js` injects `js/features/assistant-loader.js` (`data-valhan-assistant-loader`) on `DOMContentLoaded`; the loader injects `js/features/assistant.js` once (`data-valhan-assistant-script`), which lazy-loads `css/assistant.css` once.
+- **Full-stack Node / AI Studio server (`server.js` + `server/assistant-core.js`):**
+  - Exposes `GET /api/assistant/health` and `POST /api/assistant` powered by `@google/genai` (`gemini-4-hydrogen`) reading `process.env.GEMINI_API_KEY` strictly on the server.
+  - When `GET /api/assistant/health` reports `configured: true` (and the user has not explicitly saved a Mock Mode preference), the assistant enables **Gemini AI** automatically. Otherwise it defaults safely to **Mock Mode** (local answers with zero network requests).
+- **Static GitHub Pages + Cloudflare Worker (`workers/assistant.js` + `wrangler.toml`):**
+  - Remains compatible with Vanilla static hosting on GitHub Pages by pointing `window.VALHAN_ASSISTANT_API` to the deployed Cloudflare Worker URL.
+  - Both Express and Worker enforce `16 KiB` body caps, finite context/history caps, `gemini-4-hydrogen`, and strict navigation action allowlists (`home`, `plans`, `builder`, `exercises`, `anatomy`, `academy`, `nutrition`, `dashboard`).
 
-Runtime localization re-renders assistant labels, controls, suggested questions, message badges/feedback/navigation labels, and widget direction on Valhan language/settings events. AI requests are bounded in the browser to at most 15,000 UTF-8 bytes after serialization, and the Worker has a 16,384-byte hard body limit plus finite field/history caps.
+## Running with Gemini AI in AI Studio / Node
 
-The Gemini backend is a separately deployed Cloudflare Worker (`workers/assistant.js`), not active on GitHub Pages unless its public URL is configured. The Worker is not deployed by this change. Gemini action suggestions use a JSON envelope; both Worker and frontend enforce fixed action-key allowlists, and only the frontend's fixed same-site route map creates links. Model output is never run as JavaScript and arbitrary URLs are not accepted.
+1. Configure `GEMINI_API_KEY` in **Settings > Secrets** (for AI Studio) or via your server environment (`GEMINI_MODEL=gemini-4-hydrogen` optional). Never place API keys in client code or `wrangler.toml`.
+2. Start or restart the server (`npm start` → `node server.js`). Verify `GET /api/assistant/health` returns `"configured": true`.
+3. Open any page, click the floating VALHAN launcher, and verify the pill shows **Gemini AI** (or toggle from Mock mode to Gemini AI).
 
-These are source implementation statements; no browser, live request or Gemini runtime verification is claimed. See `V3-TESTING.md`.
+## Manual Cloudflare Worker deployment (for GitHub Pages static hosting)
 
-## Manual deployment (not performed)
-
-1. Install Wrangler locally (`npm install --save-dev wrangler`) or use `npx wrangler`.
-2. Run `npx wrangler login` and `npx wrangler deploy` from the repository root when deployment is approved.
-3. Add the Gemini credential only as a Cloudflare Worker secret with `npx wrangler secret put GEMINI_API_KEY`. Never commit the secret, put it in `wrangler.toml`, or expose it to frontend code.
-4. Configure `ALLOWED_ORIGIN` to the exact production origin. Current example is `https://simo-g1.github.io` (origin only, not the `/Valhan-Muscles/` path).
-5. Set the non-secret deployed Worker URL as `window.VALHAN_ASSISTANT_API` before the assistant script loads. It can be a small public endpoint config script included before `js/init-head.js`'s DOMContentLoaded loader runs; do not put credentials in this value. Without endpoint configuration, selecting AI mode attempts same-origin `/api/assistant` and falls back locally.
-6. Deploy the site separately to GitHub Pages and verify the configured Worker CORS origin and base-path behavior.
-
-No Worker deployment or credential setup has been performed. Cloudflare Pages Functions remain a possible alternative only after an intentional hosting migration; GitHub Pages itself cannot execute them.
-
-## Security and operations notes
-
-- Worker reads `GEMINI_API_KEY` exclusively from the Cloudflare binding. Browser sends bounded question/context/history only, never the API key.
-- Session history stays in browser `sessionStorage`; Worker does not persist conversations. Feedback is local-only and stores no message text.
-- The Worker checks request size, validates supported modes/language/history/context, checks configured origin and applies a best-effort per-isolate in-memory IP limiter. For strong production quotas, use Cloudflare Rate Limiting or a Durable Object-backed solution.
-- Model-proposed actions must be allowlisted keys (`home`, `plans`, `builder`, `exercises`, `anatomy`, `academy`, `nutrition`, `dashboard`). Worker filters generated action keys; frontend validates again and resolves only against fixed same-origin routes. No arbitrary URLs or code execution.
-- Recommendations and site claims must remain grounded in supplied page/exercise/article data. Existing article references are not populated by default, so do not claim sources absent from the app.
-- Fitness responses are educational and do not replace qualified medical advice.
+1. Run `npx wrangler login` and `npx wrangler deploy` from the repository root when deployment is approved.
+2. Add the credential strictly as a Cloudflare secret: `npx wrangler secret put GEMINI_API_KEY`.
+3. Confirm `ALLOWED_ORIGIN` in `wrangler.toml` matches the exact production origin (e.g. `https://simo-g1.github.io`, origin only).
+4. Set `window.VALHAN_ASSISTANT_API` to the deployed Worker URL before `js/init-head.js`'s loader runs.

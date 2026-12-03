@@ -5,6 +5,7 @@
 
   const ROOT = (document.body.dataset.root || '.').replace(/\/+$/, '');
   const API_URL = window.VALHAN_ASSISTANT_API || `${ROOT}/api/assistant`;
+  const HEALTH_URL = window.VALHAN_ASSISTANT_API ? null : `${ROOT}/api/assistant/health`;
   const STORE_KEY = 'valhan-ai-v3-session';
   const PREF_KEY = 'valhan-ai-v3-preferences';
   const NAV = Object.freeze({
@@ -15,21 +16,53 @@
   const UI_LIMITS = Object.freeze({ bodyBytes: 15_000, questionChars: 1000, historyItems: 6, historyChars: 1500, contextBytes: 9000 });
   const COPY = {
     ar: {
-      open: 'افتح مساعد فالـهان', close: 'إغلاق المساعد', subtitle: 'رفيقك التدريبي الرقمي', hello: 'أهلًا! أنا فالـهان، روبوتك الرياضي. اسألني عن محتوى الموقع أو التمارين.',
-      placeholder: 'اكتب سؤالك هنا…', send: 'إرسال', mode: 'النمط', friendly: 'ودود', coach: 'مدرب', guide: 'دليل', mock: 'الوضع التجريبي', online: 'Gemini AI', thinking: 'أفكر…', fallback: 'تعذر الاتصال بالخدمة؛ أجيبك من المحتوى المحلي المتاح.',
-      fail: 'لم أتمكن من الاتصال الآن. يمكنك متابعة تصفح محتوى الموقع أو المحاولة لاحقًا.', suggest: 'جرّب أن تسألني', suggested: ['كيف أختار تقسيمة تدريب؟', 'أين أجد مكتبة التمارين؟', 'كيف أستخدم منشئ الخطط؟'],
-      greeting: 'أهلًا بك! مستعد نتمرّن بذكاء؟', modeCoach: 'إرشادات تدريبية تعليمية؛ أوقف أي حركة تسبب ألمًا حادًا واستشر مختصًا عند الحاجة.', modeGuide: 'أستطيع إرشادك إلى صفحات وأدوات الموقع الموجودة.', modeFriendly: 'اسألني عن VALHAN MUSCLES أو ابدأ باستكشاف أدوات التدريب.',
-      noKnowledge: 'لا أجد تفاصيل موثوقة عن ذلك في المحتوى المتاح حاليًا. جرّب مكتبة التمارين أو الأكاديمية.', local: 'إجابة محلية', feedback: 'قيّم الإجابة', good: 'مفيدة', bad: 'غير مفيدة', drag: 'اسحب الروبوت لتحريكه', walk: 'امشِ', fly: 'حلّق', lift: 'ارفع', sleep: 'نوم', wake: 'استيقظ',
-      safety: 'محتوى تعليمي، وليس تشخيصًا طبيًا. لا تشارك بيانات حساسة.', errors: { 429: 'وصلنا حد الطلبات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.', 401: 'إعداد Gemini غير مكتمل على الخادم. الوضع المحلي ما زال متاحًا.', 403: 'الخدمة غير مصرّح بها حاليًا. استخدم الوضع المحلي أو تواصل مع إدارة الموقع.', 5: 'خدمة الذكاء الاصطناعي غير متاحة مؤقتًا.' },
+      title: 'مساعد فالـهان الذكي', open: 'افتح مساعد فالـهان', close: 'إغلاق المساعد', subtitle: 'رفيقك التدريبي الرقمي',
+      hello: 'أهلًا! أنا فالـهان، روبوتك الرياضي. اسألني عن محتوى الموقع أو التمارين.',
+      placeholder: 'اكتب سؤالك هنا…', send: 'إرسال', mode: 'النمط', friendly: 'ودود', coach: 'مدرب', guide: 'دليل',
+      mock: 'الوضع التجريبي', online: 'Gemini AI', backendHint: 'التبديل بين Gemini AI والوضع التجريبي',
+      clear: 'مسح', clearLabel: 'مسح المحادثة', cleared: 'تم مسح المحادثة.',
+      thinking: 'أفكر…', fallback: 'تعذر الاتصال بالخدمة؛ أجيبك من المحتوى المحلي المتاح.',
+      fail: 'لم أتمكن من الاتصال الآن. يمكنك متابعة تصفح محتوى الموقع أو المحاولة لاحقًا.',
+      suggest: 'جرّب أن تسألني', suggested: ['كيف أختار تقسيمة تدريب؟', 'أين أجد مكتبة التمارين؟', 'كيف أستخدم منشئ الخطط؟'],
+      greeting: 'أهلًا بك! مستعد نتمرّن بذكاء؟',
+      modeCoach: 'إرشادات تدريبية تعليمية؛ أوقف أي حركة تسبب ألمًا حادًا واستشر مختصًا عند الحاجة.',
+      modeGuide: 'أستطيع إرشادك إلى صفحات وأدوات الموقع الموجودة.',
+      modeFriendly: 'اسألني عن VALHAN MUSCLES أو ابدأ باستكشاف أدوات التدريب.',
+      noKnowledge: 'لا أجد تفاصيل موثوقة عن ذلك في المحتوى المتاح حاليًا. جرّب مكتبة التمارين أو الأكاديمية.',
+      local: 'إجابة محلية', feedback: 'قيّم الإجابة', good: 'مفيدة', bad: 'غير مفيدة', drag: 'اسحب الروبوت لتحريكه أو اضغط لإيقاظه',
+      walk: 'امشِ', fly: 'حلّق', lift: 'ارفع', sleep: 'نوم', wake: 'استيقظ',
+      safety: 'محتوى تعليمي، وليس تشخيصًا طبيًا. لا تشارك بيانات حساسة.',
+      errors: {
+        429: 'وصلنا حد الطلبات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.',
+        401: 'إعداد Gemini غير مكتمل على الخادم (تحقق من GEMINI_API_KEY في Settings > Secrets). الوضع المحلي ما زال متاحًا.',
+        403: 'الخدمة غير مصرّح بها حاليًا. استخدم الوضع المحلي أو تواصل مع إدارة الموقع.',
+        5: 'خدمة الذكاء الاصطناعي غير متاحة مؤقتًا.'
+      },
       links: { home: 'الرئيسية', exercises: 'مكتبة التمارين', plans: 'خطط التدريب', builder: 'منشئ الخطط', academy: 'الأكاديمية', anatomy: 'تشريح العضلات', nutrition: 'التغذية', dashboard: 'لوحة التدريب' }
     },
     en: {
-      open: 'Open Valhan assistant', close: 'Close assistant', subtitle: 'Your digital training companion', hello: "Hi! I'm Valhan, your fitness robot. Ask about the website or exercises.",
-      placeholder: 'Type your question…', send: 'Send', mode: 'Mode', friendly: 'Friendly', coach: 'Coach', guide: 'Guide', mock: 'Mock mode', online: 'Gemini AI', thinking: 'Thinking…', fallback: 'AI is unavailable; answering from locally available content.',
-      fail: "I couldn't connect just now. Explore the website content or try again later.", suggest: 'Try asking', suggested: ['How do I choose a workout split?', 'Where is the exercise library?', 'How do I use the plan builder?'],
-      greeting: 'Welcome! Ready to train with purpose?', modeCoach: 'Educational training guidance; stop any movement causing sharp pain and consult a qualified professional when needed.', modeGuide: 'I can guide you to existing website pages and tools.', modeFriendly: 'Ask about VALHAN MUSCLES or explore the training tools.',
-      noKnowledge: "I can't find reliable details about that in the available content yet. Try the exercise library or academy.", local: 'Local answer', feedback: 'Rate this answer', good: 'Helpful', bad: 'Not helpful', drag: 'Drag the robot to move it', walk: 'Walk', fly: 'Fly', lift: 'Lift', sleep: 'Sleep', wake: 'Wake',
-      safety: 'Educational only, not medical advice. Do not share sensitive information.', errors: { 429: 'The request limit was reached. Wait a moment and try again.', 401: 'Gemini is not configured on the server. Local mode is still available.', 403: 'The service is not authorized. Use local mode or contact the site owner.', 5: 'The AI service is temporarily unavailable.' },
+      title: 'VALHAN AI Assistant', open: 'Open Valhan assistant', close: 'Close assistant', subtitle: 'Your digital training companion',
+      hello: "Hi! I'm Valhan, your fitness robot. Ask about the website or exercises.",
+      placeholder: 'Type your question…', send: 'Send', mode: 'Mode', friendly: 'Friendly', coach: 'Coach', guide: 'Guide',
+      mock: 'Mock mode', online: 'Gemini AI', backendHint: 'Switch between Gemini AI and Mock mode',
+      clear: 'Clear', clearLabel: 'Clear conversation', cleared: 'Conversation cleared.',
+      thinking: 'Thinking…', fallback: 'AI is unavailable; answering from locally available content.',
+      fail: "I couldn't connect just now. Explore the website content or try again later.",
+      suggest: 'Try asking', suggested: ['How do I choose a workout split?', 'Where is the exercise library?', 'How do I use the plan builder?'],
+      greeting: 'Welcome! Ready to train with purpose?',
+      modeCoach: 'Educational training guidance; stop any movement causing sharp pain and consult a qualified professional when needed.',
+      modeGuide: 'I can guide you to existing website pages and tools.',
+      modeFriendly: 'Ask about VALHAN MUSCLES or explore the training tools.',
+      noKnowledge: "I can't find reliable details about that in the available content yet. Try the exercise library or academy.",
+      local: 'Local answer', feedback: 'Rate this answer', good: 'Helpful', bad: 'Not helpful', drag: 'Drag the robot to move it or click to interact',
+      walk: 'Walk', fly: 'Fly', lift: 'Lift', sleep: 'Sleep', wake: 'Wake',
+      safety: 'Educational only, not medical advice. Do not share sensitive information.',
+      errors: {
+        429: 'The request limit was reached. Wait a moment and try again.',
+        401: 'Gemini is not configured on the server (check GEMINI_API_KEY in Settings > Secrets). Local mode is still available.',
+        403: 'The service is not authorized. Use local mode or contact the site owner.',
+        5: 'The AI service is temporarily unavailable.'
+      },
       links: { home: 'Home', exercises: 'Exercise library', plans: 'Workout plans', builder: 'Plan builder', academy: 'Academy', anatomy: 'Muscle anatomy', nutrition: 'Nutrition', dashboard: 'Dashboard' }
     }
   };
@@ -37,36 +70,62 @@
   const copy = () => COPY[lang()];
   const t = key => copy()[key] ?? COPY.en[key] ?? key;
   const reduced = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const makeMessageId = () => (typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : `va-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+
   let prefs = { mode: 'friendly', mock: true };
-  try { const loaded = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if (loaded && typeof loaded === 'object') prefs = { ...prefs, ...loaded }; } catch {}
+  let hasSavedMockPref = false;
+  try {
+    const loaded = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    if (loaded && typeof loaded === 'object') {
+      if (typeof loaded.mock === 'boolean') hasSavedMockPref = true;
+      prefs = { ...prefs, ...loaded };
+    }
+  } catch {}
   prefs.mode = ['friendly', 'coach', 'guide'].includes(prefs.mode) ? prefs.mode : 'friendly';
   prefs.mock = prefs.mock !== false;
+
   let history = [];
-  try { const loaded = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]'); if (Array.isArray(loaded)) history = loaded.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.text === 'string').slice(-12); } catch {}
+  try {
+    const loaded = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
+    if (Array.isArray(loaded)) {
+      history = loaded
+        .filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.text === 'string')
+        .slice(-12)
+        .map(m => ({ ...m, id: typeof m.id === 'string' && m.id ? m.id : makeMessageId() }));
+    }
+  } catch {}
 
   const safeAction = key => Object.hasOwn(NAV, key) ? key : null;
   const byteLength = value => new TextEncoder().encode(value).length;
+  const normalizeText = value => String(value || '')
+    .toLocaleLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   function mount() {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}/css/assistant.css`; css.dataset.valhanAssistantCss = 'true'; document.head.append(css);
     const widget = document.createElement('div'); widget.id = 'valhan-assistant'; widget.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     widget.innerHTML = `
       <button class="va-launcher" type="button" aria-expanded="false"><span class="va-launcher-orbit" aria-hidden="true"></span><span class="va-mini-robot" aria-hidden="true"><i></i><b></b></span><span class="va-launcher-dot" aria-hidden="true"></span></button>
-      <section class="va-panel" role="dialog" aria-modal="false" hidden>
-        <header class="va-header"><div class="va-avatar" aria-hidden="true"><span class="va-avatar-face"><i></i><i></i></span></div><div class="va-heading"><strong>VALHAN AI</strong><small data-i18n="subtitle"></small></div><button class="va-close" type="button" data-i18n-aria="close">×</button></header>
-        <div class="va-controls"><label><span data-i18n="mode"></span><select class="va-mode"><option value="friendly" data-i18n="friendly"></option><option value="coach" data-i18n="coach"></option><option value="guide" data-i18n="guide"></option></select></label><button class="va-backend" type="button"></button></div>
+      <section class="va-panel" role="dialog" aria-modal="false" aria-labelledby="va-title" hidden>
+        <header class="va-header"><div class="va-avatar" aria-hidden="true"><span class="va-avatar-face"><i></i><i></i></span></div><div class="va-heading"><h2 id="va-title" class="va-title">VALHAN AI</h2><small data-i18n="subtitle"></small></div><button class="va-close" type="button" data-i18n-aria="close" data-i18n-title="close">×</button></header>
+        <div class="va-controls"><label><span data-i18n="mode"></span><select class="va-mode"><option value="friendly" data-i18n="friendly"></option><option value="coach" data-i18n="coach"></option><option value="guide" data-i18n="guide"></option></select></label><div class="va-controls-end"><button class="va-backend" type="button" data-i18n-title="backendHint"></button><button class="va-clear" type="button" data-i18n="clear" data-i18n-aria="clearLabel" data-i18n-title="clearLabel"></button></div></div>
         <div class="va-mascot-wrap"><button class="va-mascot" type="button" data-i18n-aria="drag" data-i18n-title="drag" data-state="Idle">
           <span class="va-aura"></span><span class="va-antenna"></span><span class="va-robot-head"><span class="va-ear va-ear-l"></span><span class="va-ear va-ear-r"></span><span class="va-face"><i class="va-eye va-eye-l"></i><i class="va-eye va-eye-r"></i><b class="va-mouth"></b></span></span>
           <span class="va-neck"></span><span class="va-torso"><span class="va-shoulder va-shoulder-l"></span><span class="va-shoulder va-shoulder-r"></span><span class="va-shirt"><img src="${ROOT}/assets/logos/valhan-v-transparent-sm.webp" alt="" loading="lazy"><b>VALHAN</b></span><span class="va-arm va-arm-l"></span><span class="va-arm va-arm-r"></span></span><span class="va-legs"><i></i><i></i></span><span class="va-shadow"></span>
         </button><div class="va-mascot-actions"><button type="button" data-action="walk"></button><button type="button" data-action="fly"></button><button type="button" data-action="lift"></button><button type="button" data-action="sleep"></button></div></div>
         <div class="va-state" aria-live="polite"></div><div class="va-chat" role="log" aria-live="polite" aria-relevant="additions text"></div>
-        <div class="va-quick"></div><form class="va-form"><label class="va-sr" for="va-input"></label><textarea id="va-input" rows="1" maxlength="1000" required></textarea><button type="submit"></button></form><p class="va-disclaimer"></p>
+        <div class="va-quick"></div><form class="va-form"><label class="va-sr" for="va-input"></label><textarea id="va-input" rows="1" maxlength="1000" required></textarea><button type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form><p class="va-disclaimer"></p>
       </section>`;
     document.body.append(widget);
 
     const panel = widget.querySelector('.va-panel'), launcher = widget.querySelector('.va-launcher'), robot = widget.querySelector('.va-mascot');
     const chat = widget.querySelector('.va-chat'), form = widget.querySelector('.va-form'), input = widget.querySelector('textarea');
-    const mode = widget.querySelector('.va-mode'), backend = widget.querySelector('.va-backend'), quick = widget.querySelector('.va-quick');
+    const mode = widget.querySelector('.va-mode'), backend = widget.querySelector('.va-backend'), clearBtn = widget.querySelector('.va-clear'), quick = widget.querySelector('.va-quick');
     let actionTimers = new Set(), activeAnimation = null, drag = null, lastPointer = null, restoreFocus = null;
     mode.value = prefs.mode;
 
@@ -76,7 +135,19 @@
     const timer = (fn, delay) => { const id = setTimeout(() => { actionTimers.delete(id); fn(); }, delay); actionTimers.add(id); return id; };
     const cancelMotion = () => { actionTimers.forEach(clearTimeout); actionTimers.clear(); activeAnimation?.cancel(); activeAnimation = null; robot.classList.remove('lifting', 'is-dragging'); };
     const modeDescription = () => t(`mode${mode.value[0].toUpperCase()}${mode.value.slice(1)}`);
-    const syncBackend = () => { backend.textContent = t(prefs.mock ? 'mock' : 'online'); backend.setAttribute('aria-pressed', String(prefs.mock)); widget.dataset.mock = String(prefs.mock); };
+    const syncSleepButton = () => {
+      const sleeping = robot.dataset.state === 'Sleeping';
+      const sleepButton = widget.querySelector('[data-action="sleep"]');
+      sleepButton.textContent = `☾ ${sleeping ? t('wake') : t('sleep')}`;
+      sleepButton.setAttribute('aria-label', sleeping ? t('wake') : t('sleep'));
+      sleepButton.setAttribute('aria-pressed', String(sleeping));
+    };
+    const syncBackend = () => {
+      backend.textContent = t(prefs.mock ? 'mock' : 'online');
+      backend.setAttribute('aria-pressed', String(!prefs.mock));
+      backend.setAttribute('aria-label', `${t(prefs.mock ? 'mock' : 'online')} — ${t('backendHint')}`);
+      widget.dataset.mock = String(prefs.mock);
+    };
     const translateControls = () => {
       const c = copy(); widget.lang = lang(); widget.dir = lang() === 'ar' ? 'rtl' : 'ltr';
       widget.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (typeof c[key] === 'string') el.textContent = c[key]; });
@@ -91,26 +162,41 @@
       widget.querySelector('[data-action="walk"]').textContent = `↔ ${c.walk}`;
       widget.querySelector('[data-action="fly"]').textContent = `↑ ${c.fly}`;
       widget.querySelector('[data-action="lift"]').textContent = `🏋 ${c.lift}`;
-      const sleeping = robot.dataset.state === 'Sleeping';
-      const sleepButton = widget.querySelector('[data-action="sleep"]'); sleepButton.textContent = `☾ ${sleeping ? c.wake : c.sleep}`; sleepButton.setAttribute('aria-label', sleeping ? c.wake : c.sleep);
+      syncSleepButton();
       syncBackend(); renderQuick(); renderMessages();
-      const status = widget.querySelector('.va-state');
-      if (!panel.hidden && !status.dataset.custom) status.textContent = c.greeting;
-      if (status.dataset.mode) status.textContent = modeDescription();
+      const statusEl = widget.querySelector('.va-state');
+      if (!panel.hidden && !statusEl.dataset.custom) statusEl.textContent = c.greeting;
+      if (statusEl.dataset.mode) statusEl.textContent = modeDescription();
     };
     const renderQuick = () => {
       quick.replaceChildren(); quick.setAttribute('aria-label', t('suggest'));
-      copy().suggested.forEach(question => { const button = document.createElement('button'); button.type = 'button'; button.textContent = question; button.addEventListener('click', () => { input.value = question; form.requestSubmit(); }); quick.append(button); });
+      copy().suggested.forEach(question => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = question;
+        button.addEventListener('click', () => { input.value = question; form.requestSubmit(); });
+        quick.append(button);
+      });
     };
     const renderMessages = () => {
       const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
       chat.replaceChildren();
-      if (!history.length) { appendMessage('assistant', t('hello'), { welcome: true }); }
-      else history.forEach(message => appendMessage(message.role, message.text, { local: message.local, actions: message.actions, feedback: message.feedback }));
+      if (!history.length) {
+        appendMessage('assistant', t('hello'), { welcome: true });
+      } else {
+        history.forEach(message => appendMessage(message.role, message.text, {
+          id: message.id,
+          local: message.local,
+          actions: message.actions,
+          feedback: message.feedback
+        }));
+      }
+      clearBtn.disabled = history.length === 0;
       if (atBottom) chat.scrollTop = chat.scrollHeight;
     };
-    const appendMessage = (role, text, { local = false, actions = [], welcome = false, feedback = null } = {}) => {
+    const appendMessage = (role, text, { id = null, local = false, actions = [], welcome = false, feedback = null } = {}) => {
       const item = document.createElement('article'); item.className = `va-message va-${role}`;
+      if (id) item.dataset.messageId = id;
       const body = document.createElement('p'); body.textContent = text; item.append(body);
       if (local) { const badge = document.createElement('small'); badge.className = 'va-local-badge'; badge.textContent = t('local'); item.append(badge); }
       if (role === 'assistant' && !welcome) {
@@ -118,7 +204,17 @@
         [['up', '👍', t('good')], ['down', '👎', t('bad')]].forEach(([value, icon, label]) => {
           const button = document.createElement('button'); button.type = 'button'; button.textContent = icon; button.setAttribute('aria-label', label); button.title = label;
           if (feedback) { button.disabled = true; if (feedback === value) button.classList.add('selected'); }
-          button.addEventListener('click', () => { const entry = history.find(m => m.role === 'assistant' && m.text === text && !m.feedback); if (entry) { entry.feedback = value; saveHistory(); renderMessages(); } try { const ratings = JSON.parse(localStorage.getItem('valhan-ai-feedback') || '[]'); ratings.push({ value, at: Date.now() }); localStorage.setItem('valhan-ai-feedback', JSON.stringify(ratings.slice(-30))); } catch {} });
+          button.addEventListener('click', () => {
+            const entry = id
+              ? history.find(m => m.id === id && m.role === 'assistant' && !m.feedback)
+              : history.find(m => m.role === 'assistant' && m.text === text && !m.feedback);
+            if (entry) { entry.feedback = value; saveHistory(); renderMessages(); }
+            try {
+              const ratings = JSON.parse(localStorage.getItem('valhan-ai-feedback') || '[]');
+              ratings.push({ id: id || null, value, at: Date.now() });
+              localStorage.setItem('valhan-ai-feedback', JSON.stringify(ratings.slice(-30)));
+            } catch {}
+          });
           controls.append(button);
         }); item.append(controls);
       }
@@ -127,21 +223,62 @@
       });
       chat.append(item); return item;
     };
-    const status = (message, custom = true) => { const el = widget.querySelector('.va-state'); el.textContent = message; el.dataset.custom = custom ? 'true' : ''; };
-    const addHistory = (role, text, extra = {}) => { history.push({ role, text: String(text).slice(0, 3000), ...extra }); history = history.slice(-12); saveHistory(); };
+    const status = (message, custom = true) => {
+      const el = widget.querySelector('.va-state');
+      el.textContent = message;
+      el.dataset.custom = custom ? 'true' : '';
+      if (!custom) delete el.dataset.mode;
+    };
+    const addHistory = (role, text, extra = {}) => {
+      const entry = { id: extra.id || makeMessageId(), role, text: String(text).slice(0, 3000), ...extra };
+      history.push(entry);
+      history = history.slice(-12);
+      saveHistory();
+      return entry;
+    };
+    const closePanel = () => {
+      panel.hidden = true;
+      launcher.setAttribute('aria-expanded', 'false');
+      launcher.setAttribute('aria-label', t('open'));
+      if (restoreFocus && document.contains(restoreFocus) && typeof restoreFocus.focus === 'function' && restoreFocus !== document.body) {
+        restoreFocus.focus();
+      } else {
+        launcher.focus();
+      }
+      restoreFocus = null;
+    };
 
     launcher.addEventListener('click', () => {
-      panel.hidden = !panel.hidden; launcher.setAttribute('aria-expanded', String(!panel.hidden)); launcher.setAttribute('aria-label', panel.hidden ? t('open') : t('close'));
-      if (!panel.hidden) { restoreFocus = document.activeElement; setState('Greeting'); status(t('greeting'), false); translateControls(); robot.focus(); }
-      else { launcher.focus(); }
+      if (!panel.hidden) { closePanel(); return; }
+      restoreFocus = document.activeElement;
+      panel.hidden = false;
+      launcher.setAttribute('aria-expanded', 'true');
+      launcher.setAttribute('aria-label', t('close'));
+      setState('Greeting');
+      status(t('greeting'), false);
+      translateControls();
+      clampRobotPosition();
+      chat.scrollTop = chat.scrollHeight;
+      robot.focus();
     });
-    widget.querySelector('.va-close').addEventListener('click', () => { panel.hidden = true; launcher.setAttribute('aria-expanded', 'false'); launcher.setAttribute('aria-label', t('open')); launcher.focus(); });
-    mode.addEventListener('change', () => { prefs.mode = mode.value; savePrefs(); setState('Happy'); status(modeDescription()); widget.querySelector('.va-state').dataset.mode = 'true'; });
-    backend.addEventListener('click', () => { prefs.mock = !prefs.mock; savePrefs(); syncBackend(); status(prefs.mock ? t('mock') : t('online')); });
+    widget.querySelector('.va-close').addEventListener('click', closePanel);
+    mode.addEventListener('change', () => {
+      prefs.mode = mode.value; savePrefs(); setState('Happy');
+      status(modeDescription());
+      widget.querySelector('.va-state').dataset.mode = 'true';
+    });
+    backend.addEventListener('click', () => {
+      prefs.mock = !prefs.mock; hasSavedMockPref = true; savePrefs(); syncBackend();
+      status(prefs.mock ? t('mock') : t('online'));
+    });
+    clearBtn.addEventListener('click', () => {
+      history = []; saveHistory(); renderMessages(); status(t('cleared'));
+      input.focus();
+    });
 
     const contextFor = () => {
       const pageText = (document.querySelector('main')?.innerText || document.title).replace(/\s+/g, ' ').slice(0, 2000);
-      const exercises = (window.ValhanExercises || []).slice(0, 55).map(ex => `${ex.name?.en || ex.legacyName}|${ex.name?.ar || ''}|${ex.muscle}|${ex.equipment}|${ex.instructions?.en || ex.how}`).join('\n').slice(0, 3600);
+      const exercises = (window.ValhanExercises || []).slice(0, 55).map(ex => `${ex.name?.en || ex.legacyName}|${ex.name?.ar || ''}|${ex.muscle}|${ex.equipment}|${ex.instructions?.en || ex.how || ''}`).join('\n').slice(0, 3600);
       const articles = (window.ValhanArticles?.list || []).slice(0, 18).map(a => `${a.title?.[1] || ''}|${a.title?.[0] || ''}|${a.intro?.[1] || ''}|${a.intro?.[0] || ''}`).join('\n').slice(0, 3000);
       const pages = Object.entries(NAV).map(([key, href]) => `${key}:${new URL(href, location.href).pathname}`).join('\n').slice(0, 700);
       return { page: `${document.body.dataset.page || 'unknown'} ${document.title}`.slice(0, 140), language: lang(), text: pageText, exercises, articles, pages };
@@ -160,17 +297,88 @@
       return body;
     };
     const localAnswer = question => {
-      const q = question.toLocaleLowerCase(); const ar = lang() === 'ar';
+      const qNorm = normalizeText(question);
+      const ar = lang() === 'ar';
       const exercises = window.ValhanExercises || [], articles = window.ValhanArticles?.list || [];
-      const exercise = exercises.find(ex => [ex.name?.en, ex.name?.ar, ex.muscle, ex.equipment].some(value => value && q.includes(String(value).toLocaleLowerCase())));
-      if (exercise) return { text: `${ar ? `في مكتبة التمارين: ${exercise.name.ar}. العض��ة: ${exercise.muscle}. المعدة: ${exercise.equipment}.` : `From the exercise library: ${exercise.name.en}. Muscle: ${exercise.muscle}. Equipment: ${exercise.equipment}.`} ${ar ? exercise.instructions.ar : exercise.instructions.en || exercise.how}`, actions: ['exercises'] };
-      const article = articles.find(item => [item.title?.[0], item.title?.[1], item.slug].some(value => value && q.includes(String(value).toLocaleLowerCase())));
-      if (article) return { text: `${article.title[lang() === 'ar' ? 0 : 1]} — ${article.intro[lang() === 'ar' ? 0 : 1]}`, actions: ['academy'] };
-      if (/split|تقسيمة|جدول|plan|خط[ةط] تدريب/.test(q)) return { text: ar ? 'تجد في الأكاديمية دليل اختيار التقسيمة، كما يمكنك تصفح الخطط الجاهزة أو بناء خطة مخصصة. اختر ما يناسب أيامك والتعافي.' : 'The Academy explains workout splits. You can also browse ready-made plans or build your own. Choose a schedule you can sustain and recover from.', actions: ['academy', 'plans', 'builder'] };
-      if (/exercise|تمرين|عضل|muscle|equipment|معدة/.test(q)) return { text: ar ? 'استكشف مكتبة التمارين للبحث حسب العضلة والمعدة، واستخدم أدوات المقارنة والبدائل ومستكشف المعدات.' : 'Explore the exercise library to search by muscle and equipment, and use its comparison, alternatives, and equipment tools.', actions: ['exercises', 'anatomy'] };
-      if (/nutrition|غذاء|سعرات|تغذية|bmr|tdee/.test(q)) return { text: ar ? 'لدى الموقع صفحة تثقيف غذائي وحاسبة طاقة تقديرية. الحاسبة تعليمية وليست بديلًا عن مختص.' : 'The site has a nutrition education page and an estimated energy calculator. It is educational, not a substitute for a professional.', actions: ['nutrition'] };
-      if (/builder|منشئ|بناء خط/.test(q)) return { text: ar ? 'منشئ الخطط يتيح تنظيم أيام التدريب والتمارين والمجموعات والتكرارات وتصدير الخطة.' : 'The workout builder lets you organize training days, exercises, sets and reps, and export your plan.', actions: ['builder'] };
-      if (/where|أين|صفحة|navigate|اذهب/.test(q)) return { text: ar ? 'يمكنك استكشاف الخطط ومكتبة التمارين والأكاديمية والتشريح ومنشئ الخطط من الروابط التالية.' : 'You can explore plans, the exercise library, the academy, anatomy, and the plan builder using these links.', actions: ['plans', 'exercises', 'academy', 'anatomy', 'builder'] };
+
+      // 1) Exact / strongest exercise name match first (longest name wins).
+      let bestExercise = null;
+      let bestScore = 0;
+      for (const ex of exercises) {
+        for (const candidate of [ex.name?.en, ex.name?.ar, ex.legacyName]) {
+          const norm = normalizeText(candidate);
+          if (norm && norm.length >= 3 && qNorm.includes(norm) && norm.length > bestScore) {
+            bestExercise = ex;
+            bestScore = norm.length;
+          }
+        }
+      }
+      if (bestExercise) {
+        const how = (ar ? bestExercise.instructions?.ar : bestExercise.instructions?.en) || bestExercise.how || '';
+        return {
+          text: `${ar ? `في مكتبة التمارين: ${bestExercise.name?.ar || bestExercise.name?.en}. العضلة: ${bestExercise.muscle}. المعدة: ${bestExercise.equipment}.` : `From the exercise library: ${bestExercise.name?.en || bestExercise.name?.ar}. Muscle: ${bestExercise.muscle}. Equipment: ${bestExercise.equipment}.`}${how ? ` ${how}` : ''}`,
+          actions: ['exercises']
+        };
+      }
+
+      // 2) Specific Academy article title or slug match.
+      const article = articles.find(item => [item.title?.[0], item.title?.[1], item.slug]
+        .some(value => { const norm = normalizeText(value); return norm && norm.length >= 4 && qNorm.includes(norm); }));
+      if (article) {
+        return { text: `${article.title[ar ? 0 : 1]} — ${article.intro[ar ? 0 : 1]}`, actions: ['academy'] };
+      }
+
+      // 3) Clear site-topic intents before broad muscle/equipment matching.
+      if (/split|تقسيم|جدول|plan|خط[هة] تدريب|workout plan/.test(qNorm)) {
+        return {
+          text: ar ? 'تجد في الأكاديمية دليل اختيار التقسيمة، كما يمكنك تصفح الخطط الجاهزة أو بناء خطة مخصصة. اختر ما يناسب أيامك والتعافي.' : 'The Academy explains workout splits. You can also browse ready-made plans or build your own. Choose a schedule you can sustain and recover from.',
+          actions: ['academy', 'plans', 'builder']
+        };
+      }
+      if (/anatomy|تشريح/.test(qNorm)) {
+        return {
+          text: ar ? 'خريطة تشريح العضلات تساعدك على استكشاف كل مجموعة عضلية ومعرفة التمارين المرتبطة بها.' : 'The muscle anatomy map lets you inspect each muscle group and jump to its related exercises.',
+          actions: ['anatomy', 'exercises']
+        };
+      }
+      if (/nutrition|غذاء|سعرات|تغذي|bmr|tdee|بروتين|كارب/.test(qNorm)) {
+        return {
+          text: ar ? 'لدى الموقع صفحة تثقيف غذائي وحاسبة طاقة تقديرية. الحاسبة تعليمية وليست بديلًا عن مختص.' : 'The site has a nutrition education page and an estimated energy calculator. It is educational, not a substitute for a professional.',
+          actions: ['nutrition']
+        };
+      }
+      if (/builder|منشئ|بناء خط/.test(qNorm)) {
+        return {
+          text: ar ? 'منشئ الخطط يتيح تنظيم أيام التدريب والتمارين والمجموعات والتكرارات وتصدير الخطة.' : 'The workout builder lets you organize training days, exercises, sets and reps, and export your plan.',
+          actions: ['builder']
+        };
+      }
+
+      // 4) Broad muscle or equipment match with summary + count.
+      const groupMatches = exercises.filter(ex => [ex.muscle, ex.equipment]
+        .some(value => { const norm = normalizeText(value); return norm && norm.length >= 3 && qNorm.includes(norm); }));
+      if (groupMatches.length) {
+        const sampleNames = groupMatches.slice(0, 3).map(ex => ar ? (ex.name?.ar || ex.name?.en) : (ex.name?.en || ex.name?.ar)).join('، ');
+        return {
+          text: ar
+            ? `توجد ${groupMatches.length} تمارين مطابقة في المكتبة، منها: ${sampleNames}. يمكنك تصفحها والمقارنة بينها من مكتبة التمارين.`
+            : `Found ${groupMatches.length} matching exercises in the library, including: ${sampleNames}. Explore and compare them in the exercise library.`,
+          actions: ['exercises', 'anatomy']
+        };
+      }
+
+      if (/exercise|تمرين|تمارين|عضل|muscle|equipment|معد/.test(qNorm)) {
+        return {
+          text: ar ? 'استكشف مكتبة التمارين للبحث حسب العضلة والمعدة، واستخدم أدوات المقارنة والبدائل ومستكشف المعدات.' : 'Explore the exercise library to search by muscle and equipment, and use its comparison, alternatives, and equipment tools.',
+          actions: ['exercises', 'anatomy']
+        };
+      }
+      if (/where|اين|صفح|navigate|اذهب/.test(qNorm)) {
+        return {
+          text: ar ? 'يمكنك استكشاف الخطط ومكتبة التمارين والأكاديمية والتشريح ومنشئ الخطط من الروابط التالية.' : 'You can explore plans, the exercise library, the academy, anatomy, and the plan builder using these links.',
+          actions: ['plans', 'exercises', 'academy', 'anatomy', 'builder']
+        };
+      }
       return { text: t('noKnowledge'), actions: ['exercises', 'academy'] };
     };
     const requestError = statusCode => statusCode === 429 ? copy().errors[429] : statusCode === 401 ? copy().errors[401] : statusCode === 403 ? copy().errors[403] : statusCode >= 500 ? copy().errors[5] : t('fail');
@@ -206,55 +414,99 @@
     });
     input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
 
+    const clampRobotPosition = () => {
+      if (!robot.classList.contains('is-positioned')) return;
+      const stage = widget.querySelector('.va-mascot-wrap').getBoundingClientRect();
+      const box = robot.getBoundingClientRect();
+      if (!stage.width || !stage.height) return;
+      const maxLeft = Math.max(0, stage.width - box.width);
+      const maxTop = Math.max(0, stage.height - box.height - 34);
+      const currentLeft = parseFloat(robot.style.left) || 0;
+      const currentTop = parseFloat(robot.style.top) || 0;
+      robot.style.left = `${Math.max(0, Math.min(maxLeft, currentLeft))}px`;
+      robot.style.top = `${Math.max(0, Math.min(maxTop, currentTop))}px`;
+    };
+
     // Drag within the mascot stage only; pointer capture also handles touch and cancellation.
     robot.addEventListener('pointerdown', event => {
       if (event.button !== 0 || reduced()) return;
-      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, dy: 0 };
-      lastPointer = { x: event.clientX, y: event.clientY }; robot.setPointerCapture(event.pointerId); setState('Greeting');
+      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, dy: 0, wasSleeping: robot.dataset.state === 'Sleeping' };
+      lastPointer = { x: event.clientX, y: event.clientY }; robot.setPointerCapture(event.pointerId);
+      if (!drag.wasSleeping) setState('Greeting');
     });
     robot.addEventListener('pointermove', event => {
       if (!drag || drag.pointerId !== event.pointerId) return;
       const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 5) { drag.dx = dx; drag.dy = dy; robot.classList.add('is-dragging'); robot.style.setProperty('--drag-x', `${dx}px`); robot.style.setProperty('--drag-y', `${dy}px`); }
+      if (Math.abs(dx) + Math.abs(dy) > 5) {
+        if (drag.wasSleeping) { drag.wasSleeping = false; setState('Greeting'); syncSleepButton(); }
+        drag.dx = dx; drag.dy = dy; robot.classList.add('is-dragging');
+        robot.style.setProperty('--drag-x', `${dx}px`); robot.style.setProperty('--drag-y', `${dy}px`);
+      }
       lastPointer = { x: event.clientX, y: event.clientY };
     });
     const finishDrag = event => {
       if (!drag || (event && drag.pointerId !== event.pointerId)) return;
       const wasDrag = robot.classList.contains('is-dragging');
+      const wasSleeping = drag.wasSleeping;
       if (wasDrag) {
         const stage = widget.querySelector('.va-mascot-wrap').getBoundingClientRect();
         const box = robot.getBoundingClientRect();
         const left = Math.max(0, Math.min(stage.width - box.width, box.left - stage.left));
-        const top = Math.max(0, Math.min(stage.height - box.height, box.top - stage.top));
+        const top = Math.max(0, Math.min(Math.max(0, stage.height - box.height - 34), box.top - stage.top));
+        robot.classList.add('is-positioned');
         robot.style.left = `${left}px`; robot.style.top = `${top}px`; robot.style.margin = '0';
       }
       robot.classList.remove('is-dragging'); robot.style.removeProperty('--drag-x'); robot.style.removeProperty('--drag-y'); drag = null;
-      setState('Idle');
+      if (!wasSleeping && robot.dataset.state !== 'Sleeping') setState('Idle');
     };
     robot.addEventListener('pointerup', finishDrag); robot.addEventListener('pointercancel', finishDrag); robot.addEventListener('lostpointercapture', finishDrag);
     robot.addEventListener('click', event => {
       if (lastPointer && Math.abs(event.clientX - lastPointer.x) + Math.abs(event.clientY - lastPointer.y) > 5) { lastPointer = null; return; }
-      if (robot.dataset.state !== 'Sleeping') { setState('Surprised'); status(t('greeting'), false); timer(() => { if (robot.dataset.state === 'Surprised') setState('Idle'); }, 700); }
+      if (robot.dataset.state === 'Sleeping') {
+        setState('Greeting');
+        syncSleepButton();
+        status(t('greeting'), false);
+        timer(() => { if (robot.dataset.state === 'Greeting') setState('Idle'); }, 700);
+      } else {
+        setState('Surprised');
+        status(t('greeting'), false);
+        timer(() => { if (robot.dataset.state === 'Surprised') setState('Idle'); }, 700);
+      }
       lastPointer = null;
     });
     widget.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
       cancelMotion(); const action = button.dataset.action;
-      if (action === 'walk') { setState('Walking'); if (!reduced()) activeAnimation = robot.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(32px)' }, { transform: 'translateX(0)' }], { duration: 720, easing: 'ease-in-out' }); timer(() => setState('Idle'), 760); }
-      if (action === 'fly') { setState('Flying'); if (!reduced()) activeAnimation = robot.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-42px)' }, { transform: 'translateY(0)' }], { duration: 760, easing: 'ease-in-out' }); timer(() => setState('Idle'), 800); }
-      if (action === 'lift') { setState('Happy'); robot.classList.add('lifting'); status(lang() === 'ar' ? 'قوة وتركيز! 💪' : 'Strength and focus! 💪'); timer(() => { robot.classList.remove('lifting'); setState('Idle'); }, 900); }
-      if (action === 'sleep') { const sleeping = robot.dataset.state !== 'Sleeping'; setState(sleeping ? 'Sleeping' : 'Idle'); button.textContent = `☾ ${sleeping ? t('wake') : t('sleep')}`; button.setAttribute('aria-label', sleeping ? t('wake') : t('sleep')); status(sleeping ? (lang() === 'ar' ? 'وضع الراحة… اضغط ل��استيقاظ.' : 'Rest mode… tap to wake.') : t('greeting')); }
+      if (action === 'walk') { setState('Walking'); syncSleepButton(); if (!reduced()) activeAnimation = robot.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(32px)' }, { transform: 'translateX(0)' }], { duration: 720, easing: 'ease-in-out' }); timer(() => setState('Idle'), 760); }
+      if (action === 'fly') { setState('Flying'); syncSleepButton(); if (!reduced()) activeAnimation = robot.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-42px)' }, { transform: 'translateY(0)' }], { duration: 760, easing: 'ease-in-out' }); timer(() => setState('Idle'), 800); }
+      if (action === 'lift') { setState('Happy'); syncSleepButton(); robot.classList.add('lifting'); status(lang() === 'ar' ? 'قوة وتركيز! 💪' : 'Strength and focus! 💪'); timer(() => { robot.classList.remove('lifting'); setState('Idle'); }, 900); }
+      if (action === 'sleep') { const sleeping = robot.dataset.state !== 'Sleeping'; setState(sleeping ? 'Sleeping' : 'Idle'); syncSleepButton(); status(sleeping ? (lang() === 'ar' ? 'وضع الراحة… اضغط للاستيقاظ.' : 'Rest mode… tap to wake.') : t('greeting')); }
     }));
 
-    widget.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; launcher.setAttribute('aria-expanded', 'false'); launcher.focus(); } });
+    widget.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) closePanel(); });
     const onLanguageChange = () => { translateControls(); };
     window.addEventListener('valhan:lang-change', onLanguageChange);
     window.addEventListener('valhan:settings-change', onLanguageChange);
+    window.addEventListener('resize', clampRobotPosition);
     window.addEventListener('pagehide', cancelMotion, { once: true });
     translateControls(); renderMessages();
+
+    // Auto-enable Gemini AI mode when same-origin server endpoint is configured and user hasn't forced Mock Mode.
+    if (HEALTH_URL && !hasSavedMockPref) {
+      fetch(HEALTH_URL, { cache: 'no-store', signal: AbortSignal.timeout(2500) })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && data.configured === true && !hasSavedMockPref) {
+            prefs.mock = false;
+            syncBackend();
+          }
+        })
+        .catch(() => {});
+    }
+
     window.ValhanAssistant = {
       open: () => { if (panel.hidden) launcher.click(); },
       setMode: value => { if (['friendly', 'coach', 'guide'].includes(value)) { mode.value = value; mode.dispatchEvent(new Event('change')); } },
-      clear: () => { history = []; saveHistory(); renderMessages(); },
+      clear: () => { history = []; saveHistory(); renderMessages(); status(t('cleared')); },
       setLanguage: onLanguageChange
     };
   }

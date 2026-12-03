@@ -6,7 +6,7 @@ workers_dev = true
 [vars]
 # Set this to the exact public website origin, e.g. https://simo-g1.github.io
 ALLOWED_ORIGIN = "https://simo-g1.github.io"
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-4-hydrogen"
 RATE_LIMIT_PER_MINUTE = "12"
 
 # Configure the credential as a Cloudflare Worker secret, never here:

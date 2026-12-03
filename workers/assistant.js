@@ -88,11 +88,12 @@ export default {
     const history = body.history.slice(-MAX_HISTORY);
     if (history.some(m => !m || !['user', 'assistant'].includes(m.role) || !validText(m.text, MAX_HISTORY_ITEM_CHARS))) return json({ error: 'Invalid conversation history' }, 400, responseOrigin);
     if (!env.GEMINI_API_KEY) return json({ error: 'AI service is not configured' }, 401, responseOrigin);
-    const model = /^[a-zA-Z0-9._-]{3,80}$/.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : 'gemini-2.0-flash';
+    const rawModel = /^[a-zA-Z0-9._-]{3,80}$/.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : '';
+    const model = !rawModel || /^gemini-(1\.5|2\.0|pro)/i.test(rawModel) ? 'gemini-4-hydrogen' : rawModel;
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     let upstream;
     try {
-      upstream = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt({ ...body, context, history }) }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json' } }), signal: AbortSignal.timeout(15000) });
+      upstream = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt({ ...body, context, history }) }] }], generationConfig: { responseMimeType: 'application/json' } }), signal: AbortSignal.timeout(15000) });
     } catch { return json({ error: 'AI upstream unavailable' }, 503, responseOrigin); }
     if (!upstream.ok) {
       if (upstream.status === 429) return json({ error: 'AI request limit reached' }, 429, responseOrigin);

@@ -5,3 +5,7 @@ valhan.zip
 valhan-files.zip
 exercises-old
 VALHAN-MUSCLES-ROADMAP.md
+.env
+.env.local
+.env.*.local
+node_modules

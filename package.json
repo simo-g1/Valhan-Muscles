@@ -1,0 +1,20 @@
+{
+  "name": "valhan-muscles",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VALHAN MUSCLES — Structured workout plans, interactive workout builder, exercise library, muscle anatomy explorer, academy, and training dashboard.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"import('fs').then(fs => fs.accessSync('index.html'))\"",
+    "lint": "node --check server.js && node --check server/assistant-core.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
