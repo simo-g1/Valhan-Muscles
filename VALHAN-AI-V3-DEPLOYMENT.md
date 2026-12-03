@@ -2,33 +2,30 @@
 
 ## Current integration status
 
-The existing site is a static Vanilla HTML/CSS/JavaScript website hosted at GitHub Pages (`https://simo-g1.github.io/Valhan-Muscles/`). GitHub Pages cannot execute Cloudflare Pages Functions. The shared `js/init-head.js` bootstrap now loads `js/features/assistant-loader.js` after `DOMContentLoaded` on pages that include the bootstrap; the loader then loads the assistant UI after page content scripts have run. The assistant CSS is loaded once by `js/features/assistant.js` when the widget mounts. Mock Mode is the default and does not call any network service.
+The site remains static Vanilla HTML/CSS/JavaScript hosted on GitHub Pages. Shared `js/init-head.js` integration loads `js/features/assistant-loader.js` at DOMContentLoaded; the loader loads the assistant after page data scripts, and `assistant.js` lazy-loads `css/assistant.css` once. The UI defaults to Mock Mode and its local answer path intentionally does not issue a network request.
 
-The repository's inspected HTML pages include `index.html` and the current `pages/*.html` site pages; the assistant is attached through their shared head bootstrap rather than duplicating loader tags or stylesheet links on every page. Confirm any future standalone HTML page includes `js/init-head.js` to receive the assistant.
+Runtime localization re-renders assistant labels, controls, suggested questions, message badges/feedback/navigation labels, and widget direction on Valhan language/settings events. AI requests are bounded in the browser to at most 15,000 UTF-8 bytes after serialization, and the Worker has a 16,384-byte hard body limit plus finite field/history caps.
 
-The Gemini endpoint is a separately deployed Cloudflare Worker (`workers/assistant.js`). It is not deployed by this repository change. In AI mode, the frontend endpoint defaults to a same-origin `/api/assistant` path and falls back locally on errors; point the non-secret `window.VALHAN_ASSISTANT_API` setting to the deployed Worker URL before `assistant.js` loads, or update the public endpoint default in `js/features/assistant.js`.
+The Gemini backend is a separately deployed Cloudflare Worker (`workers/assistant.js`), not active on GitHub Pages unless its public URL is configured. The Worker is not deployed by this change. Gemini action suggestions use a JSON envelope; both Worker and frontend enforce fixed action-key allowlists, and only the frontend's fixed same-site route map creates links. Model output is never run as JavaScript and arbitrary URLs are not accepted.
 
-## Deploy the Worker (manual; not performed)
+These are source implementation statements; no browser, live request or Gemini runtime verification is claimed. See `V3-TESTING.md`.
+
+## Manual deployment (not performed)
 
 1. Install Wrangler locally (`npm install --save-dev wrangler`) or use `npx wrangler`.
-2. In the repository root, run `npx wrangler login` and `npx wrangler deploy`.
-3. Set the key as a server-side Worker secret: `npx wrangler secret put GEMINI_API_KEY`. Paste the Gemini API key only into the interactive secret prompt. Never commit it, put it in `wrangler.toml`, add it to frontend configuration, or send it from the browser.
-4. Check Cloudflare Worker settings to ensure `ALLOWED_ORIGIN` is exactly the production origin. The provided default is `https://simo-g1.github.io`; adjust if using a custom domain.
-5. Set the public Worker URL as `window.VALHAN_ASSISTANT_API` before the shared bootstrap loads the assistant (for example, in a small non-secret config script before the closing `</body>` tag on the HTML pages), or change the default in `js/features/assistant.js`. Keep this URL public; never put credentials in the browser setting.
-6. In the widget, switch the backend selector from Mock mode to Gemini AI. If the Worker is not configured or unavailable, the assistant falls back to local website knowledge and shows an explicit status.
+2. Run `npx wrangler login` and `npx wrangler deploy` from the repository root when deployment is approved.
+3. Add the Gemini credential only as a Cloudflare Worker secret with `npx wrangler secret put GEMINI_API_KEY`. Never commit the secret, put it in `wrangler.toml`, or expose it to frontend code.
+4. Configure `ALLOWED_ORIGIN` to the exact production origin. Current example is `https://simo-g1.github.io` (origin only, not the `/Valhan-Muscles/` path).
+5. Set the non-secret deployed Worker URL as `window.VALHAN_ASSISTANT_API` before the assistant script loads. It can be a small public endpoint config script included before `js/init-head.js`'s DOMContentLoaded loader runs; do not put credentials in this value. Without endpoint configuration, selecting AI mode attempts same-origin `/api/assistant` and falls back locally.
+6. Deploy the site separately to GitHub Pages and verify the configured Worker CORS origin and base-path behavior.
 
-For Cloudflare Pages hosting instead, the same handler can be adapted to a Pages Function at `functions/api/assistant.js`, configured with Pages project secrets/variables. That requires an intentional hosting migration and is not activated here because the repository's existing hosting is GitHub Pages. Do not put Gemini credentials in Pages build variables exposed to client bundles.
+No Worker deployment or credential setup has been performed. Cloudflare Pages Functions remain a possible alternative only after an intentional hosting migration; GitHub Pages itself cannot execute them.
 
-## Security, privacy, and implementation limitations
+## Security and operations notes
 
-- Gemini credentials are read from `env.GEMINI_API_KEY` on the Worker only; no key is included in frontend code or browser payloads. The frontend sends a question, short tab-session history, and bounded current-site context to the configured endpoint only when AI mode is selected.
-- The Worker stores no conversations. Browser conversation context uses `sessionStorage` and is limited to the current tab session. Feedback is an anonymous local-only thumbs-up/down preference and is not sent to a service.
-- Request body and field sizes are validated. The Worker's default maximum request body is 16 KiB while the browser can assemble a larger site-context payload; test AI requests against the deployed Worker. Reduce client context or raise the server limit deliberately if requests receive HTTP 413, keeping a finite limit. Its in-memory per-isolate IP limiter is best-effort, not a globally consistent quota; for production at larger scale, attach a Cloudflare Rate Limiting rule or Durable Object-backed limiter.
-- The current prompt is grounded in page text, supplied exercise data, and Academy article titles/introductions. The server currently returns no suggested navigation actions; the UI only uses fixed allowlisted local fallback routes. Existing article `sources` are empty unless provided by the project, so the assistant must not claim fabricated citations.
-- The UI labels and initial content are Arabic/English aware and the widget uses logical-direction styling. Runtime language toggling updates the widget direction, but not every already-rendered control label/message; reload the page after changing language for a fully localized panel. This needs a follow-up localization refinement.
-- Reduced-motion styles and responsive layouts are implemented, but browser visual/interaction testing was not available during this integration change. See `V3-TESTING.md` for checks actually made and remaining verification.
-- This is educational fitness information, not medical advice. Do not use it to diagnose or prescribe treatment.
-
-## Verification status
-
-The shared bootstrap integration and deployment config were inspected and updated in source. No Worker deployment, Gemini request, live browser session, browser console inspection, visual responsive test, or automated test runner was available/executed during this change. Do not treat AI mode, live runtime paths, or browser interactions as verified until the checks in `V3-TESTING.md` are performed.
+- Worker reads `GEMINI_API_KEY` exclusively from the Cloudflare binding. Browser sends bounded question/context/history only, never the API key.
+- Session history stays in browser `sessionStorage`; Worker does not persist conversations. Feedback is local-only and stores no message text.
+- The Worker checks request size, validates supported modes/language/history/context, checks configured origin and applies a best-effort per-isolate in-memory IP limiter. For strong production quotas, use Cloudflare Rate Limiting or a Durable Object-backed solution.
+- Model-proposed actions must be allowlisted keys (`home`, `plans`, `builder`, `exercises`, `anatomy`, `academy`, `nutrition`, `dashboard`). Worker filters generated action keys; frontend validates again and resolves only against fixed same-origin routes. No arbitrary URLs or code execution.
+- Recommendations and site claims must remain grounded in supplied page/exercise/article data. Existing article references are not populated by default, so do not claim sources absent from the app.
+- Fitness responses are educational and do not replace qualified medical advice.
