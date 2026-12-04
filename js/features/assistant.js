@@ -5,7 +5,9 @@
 
   const ROOT = (document.body.dataset.root || '.').replace(/\/+$/, '');
   const API_URL = window.VALHAN_ASSISTANT_API || `${ROOT}/api/assistant`;
-  const HEALTH_URL = window.VALHAN_ASSISTANT_API ? null : `${ROOT}/api/assistant/health`;
+  const HEALTH_URL = window.VALHAN_ASSISTANT_HEALTH || (window.VALHAN_ASSISTANT_API
+    ? window.VALHAN_ASSISTANT_API.replace(/\/api\/assistant\/?$/, '/api/assistant/health')
+    : `${ROOT}/api/assistant/health`);
   const STORE_KEY = 'valhan-ai-v3-session';
   const PREF_KEY = 'valhan-ai-v3-preferences';
   const NAV = Object.freeze({
@@ -19,7 +21,7 @@
       title: 'مساعد فالـهان الذكي', open: 'افتح مساعد فالـهان', close: 'إغلاق المساعد', subtitle: 'رفيقك التدريبي الرقمي',
       hello: 'أهلًا! أنا فالـهان، روبوتك الرياضي. اسألني عن محتوى الموقع أو التمارين.',
       placeholder: 'اكتب سؤالك هنا…', send: 'إرسال', mode: 'النمط', friendly: 'ودود', coach: 'مدرب', guide: 'دليل',
-      mock: 'الوضع التجريبي', online: 'Gemini AI', backendHint: 'التبديل بين Gemini AI والوضع التجريبي',
+      mock: 'الوضع المحلي', online: 'Gemini AI', unavailable: 'الذكاء الاصطناعي غير متاح', backendHint: 'التبديل بين Gemini AI والوضع المحلي',
       clear: 'مسح', clearLabel: 'مسح المحادثة', cleared: 'تم مسح المحادثة.',
       thinking: 'أفكر…', fallback: 'تعذر الاتصال بالخدمة؛ أجيبك من المحتوى المحلي المتاح.',
       fail: 'لم أتمكن من الاتصال الآن. يمكنك متابعة تصفح محتوى الموقع أو المحاولة لاحقًا.',
@@ -44,7 +46,7 @@
       title: 'VALHAN AI Assistant', open: 'Open Valhan assistant', close: 'Close assistant', subtitle: 'Your digital training companion',
       hello: "Hi! I'm Valhan, your fitness robot. Ask about the website or exercises.",
       placeholder: 'Type your question…', send: 'Send', mode: 'Mode', friendly: 'Friendly', coach: 'Coach', guide: 'Guide',
-      mock: 'Mock mode', online: 'Gemini AI', backendHint: 'Switch between Gemini AI and Mock mode',
+      mock: 'Local mode', online: 'Gemini AI', unavailable: 'AI unavailable', backendHint: 'Switch between Gemini AI and local mode',
       clear: 'Clear', clearLabel: 'Clear conversation', cleared: 'Conversation cleared.',
       thinking: 'Thinking…', fallback: 'AI is unavailable; answering from locally available content.',
       fail: "I couldn't connect just now. Explore the website content or try again later.",
@@ -85,6 +87,8 @@
   prefs.mock = prefs.mock !== false;
 
   let history = [];
+  let isSending = false;
+  let serviceAvailable = false;
   try {
     const loaded = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
     if (Array.isArray(loaded)) {
@@ -110,14 +114,11 @@
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `${ROOT}/css/assistant.css`; css.dataset.valhanAssistantCss = 'true'; document.head.append(css);
     const widget = document.createElement('div'); widget.id = 'valhan-assistant'; widget.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     widget.innerHTML = `
-      <button class="va-launcher" type="button" aria-expanded="false"><span class="va-launcher-orbit" aria-hidden="true"></span><span class="va-mini-robot" aria-hidden="true"><i></i><b></b></span><span class="va-launcher-dot" aria-hidden="true"></span></button>
+      <button class="va-launcher" type="button" aria-expanded="false"><span class="va-launcher-orbit" aria-hidden="true"></span><img class="va-launcher-image" src="${ROOT}/assets/chat bot robot desighn .jpg" alt="" loading="eager"><span class="va-launcher-dot" aria-hidden="true"></span></button>
       <section class="va-panel" role="dialog" aria-modal="false" aria-labelledby="va-title" hidden>
-        <header class="va-header"><div class="va-avatar" aria-hidden="true"><span class="va-avatar-face"><i></i><i></i></span></div><div class="va-heading"><h2 id="va-title" class="va-title">VALHAN AI</h2><small data-i18n="subtitle"></small></div><button class="va-close" type="button" data-i18n-aria="close" data-i18n-title="close">×</button></header>
+        <header class="va-header"><div class="va-avatar" aria-hidden="true"><img src="${ROOT}/assets/chat bot robot desighn .jpg" alt="" loading="lazy"></div><div class="va-heading"><h2 id="va-title" class="va-title">VALHAN AI</h2><small data-i18n="subtitle"></small></div><button class="va-close" type="button" data-i18n-aria="close" data-i18n-title="close">×</button></header>
         <div class="va-controls"><label><span data-i18n="mode"></span><select class="va-mode"><option value="friendly" data-i18n="friendly"></option><option value="coach" data-i18n="coach"></option><option value="guide" data-i18n="guide"></option></select></label><div class="va-controls-end"><button class="va-backend" type="button" data-i18n-title="backendHint"></button><button class="va-clear" type="button" data-i18n="clear" data-i18n-aria="clearLabel" data-i18n-title="clearLabel"></button></div></div>
-        <div class="va-mascot-wrap"><button class="va-mascot" type="button" data-i18n-aria="drag" data-i18n-title="drag" data-state="Idle">
-          <span class="va-aura"></span><span class="va-antenna"></span><span class="va-robot-head"><span class="va-ear va-ear-l"></span><span class="va-ear va-ear-r"></span><span class="va-face"><i class="va-eye va-eye-l"></i><i class="va-eye va-eye-r"></i><b class="va-mouth"></b></span></span>
-          <span class="va-neck"></span><span class="va-torso"><span class="va-shoulder va-shoulder-l"></span><span class="va-shoulder va-shoulder-r"></span><span class="va-shirt"><img src="${ROOT}/assets/logos/valhan-v-transparent-sm.webp" alt="" loading="lazy"><b>VALHAN</b></span><span class="va-arm va-arm-l"></span><span class="va-arm va-arm-r"></span></span><span class="va-legs"><i></i><i></i></span><span class="va-shadow"></span>
-        </button><div class="va-mascot-actions"><button type="button" data-action="walk"></button><button type="button" data-action="fly"></button><button type="button" data-action="lift"></button><button type="button" data-action="sleep"></button></div></div>
+        <div class="va-mascot-wrap"><button class="va-mascot" type="button" data-i18n-aria="drag" data-i18n-title="drag" data-state="Idle"><img class="va-mascot-image" src="${ROOT}/assets/chat bot robot desighn .jpg" alt="" loading="lazy"></button><div class="va-mascot-actions"><button type="button" data-action="walk"></button><button type="button" data-action="fly"></button><button type="button" data-action="lift"></button><button type="button" data-action="sleep"></button></div></div>
         <div class="va-state" aria-live="polite"></div><div class="va-chat" role="log" aria-live="polite" aria-relevant="additions text"></div>
         <div class="va-quick"></div><form class="va-form"><label class="va-sr" for="va-input"></label><textarea id="va-input" rows="1" maxlength="1000" required></textarea><button type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form><p class="va-disclaimer"></p>
       </section>`;
@@ -143,9 +144,10 @@
       sleepButton.setAttribute('aria-pressed', String(sleeping));
     };
     const syncBackend = () => {
-      backend.textContent = t(prefs.mock ? 'mock' : 'online');
-      backend.setAttribute('aria-pressed', String(!prefs.mock));
-      backend.setAttribute('aria-label', `${t(prefs.mock ? 'mock' : 'online')} — ${t('backendHint')}`);
+      backend.textContent = t(serviceAvailable ? (prefs.mock ? 'mock' : 'online') : 'unavailable');
+      backend.disabled = !serviceAvailable || isSending;
+      backend.setAttribute('aria-pressed', String(serviceAvailable && !prefs.mock));
+      backend.setAttribute('aria-label', `${t(serviceAvailable ? (prefs.mock ? 'mock' : 'online') : 'unavailable')} — ${t('backendHint')}`);
       widget.dataset.mock = String(prefs.mock);
     };
     const translateControls = () => {
@@ -285,7 +287,18 @@
     };
     const makeRequestBody = question => {
       const context = contextFor();
-      const historySlice = history.slice(-UI_LIMITS.historyItems).map(item => ({ role: item.role, text: item.text.slice(0, UI_LIMITS.historyChars) }));
+      const completeGeminiTurns = [];
+      for (let index = 0; index < history.length - 1; index += 1) {
+        const userMessage = history[index];
+        const assistantMessage = history[index + 1];
+        if (userMessage.role !== 'user' || userMessage.local || assistantMessage.role !== 'assistant' || assistantMessage.local) continue;
+        completeGeminiTurns.push(
+          { role: 'user', text: userMessage.text.slice(0, UI_LIMITS.historyChars) },
+          { role: 'assistant', text: assistantMessage.text.slice(0, UI_LIMITS.historyChars) }
+        );
+        index += 1;
+      }
+      const historySlice = completeGeminiTurns.slice(-UI_LIMITS.historyItems);
       const body = { message: question.slice(0, UI_LIMITS.questionChars), mode: prefs.mode, language: lang(), sessionId: getSessionId(), history: historySlice, context };
       const fit = () => byteLength(JSON.stringify(body)) <= UI_LIMITS.bodyBytes;
       // Remove the least essential context first, preserving the current page and question.
@@ -384,33 +397,49 @@
     const requestError = statusCode => statusCode === 429 ? copy().errors[429] : statusCode === 401 ? copy().errors[401] : statusCode === 403 ? copy().errors[403] : statusCode >= 500 ? copy().errors[5] : t('fail');
 
     async function answer(question) {
-      addHistory('user', question); setState('Thinking'); status(t('thinking'));
+      const userEntry = addHistory('user', question, { local: prefs.mock, pending: true }); setState('Thinking'); status(t('thinking'));
       const typing = document.createElement('article'); typing.className = 'va-message va-thinking'; typing.textContent = '•••'; typing.setAttribute('aria-label', t('thinking')); chat.append(typing); chat.scrollTop = chat.scrollHeight;
       let answerText, actions = [], local = prefs.mock;
-      if (prefs.mock) {
-        await new Promise(resolve => setTimeout(resolve, reduced() ? 0 : 220));
-        const result = localAnswer(question); answerText = result.text; actions = result.actions; status(t('mock')); setState('Happy');
-      } else {
-        try {
+      try {
+        if (prefs.mock) {
+          await new Promise(resolve => setTimeout(resolve, reduced() ? 0 : 220));
+          const result = localAnswer(question); answerText = result.text; actions = result.actions; status(t('mock')); setState('Happy');
+        } else {
           const payload = makeRequestBody(question);
-          const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(16000) });
+          const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(26000) });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw Object.assign(new Error(data.error || requestError(response.status)), { status: response.status });
+          if (!response.ok) throw Object.assign(new Error(data.error || requestError(response.status)), { status: response.status, errorCode: data.errorCode });
           if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error(t('fail'));
           answerText = data.reply.trim().slice(0, 3000); actions = Array.isArray(data.actions) ? data.actions.map(safeAction).filter(Boolean).slice(0, 3) : [];
           status(t('online')); setState('Talking');
-        } catch (error) {
-          local = true; const result = localAnswer(question);
-          answerText = `${error.status ? requestError(error.status) : t('fallback')} ${result.text}`; actions = result.actions;
-          status(error.status ? requestError(error.status) : t('fail')); setState(error.status === 401 || error.status === 403 ? 'Error' : 'Talking');
         }
+      } catch (error) {
+        local = true;
+        try {
+          const result = localAnswer(question);
+          answerText = `${error.status ? requestError(error.status) : t('fallback')} ${result.text}`;
+          actions = result.actions;
+        } catch {
+          answerText = t('fail');
+          actions = [];
+        }
+        status(error.status ? requestError(error.status) : t('fail'));
+        setState(error.status === 401 || error.status === 403 ? 'Error' : 'Talking');
+      } finally {
+        typing.remove();
       }
-      typing.remove(); addHistory('assistant', answerText, { local, actions }); renderMessages(); setState(local ? 'Happy' : 'Talking');
+      userEntry.local = local;
+      userEntry.pending = false;
+      saveHistory();
+      addHistory('assistant', answerText, { local, actions }); renderMessages(); setState(local ? 'Happy' : 'Talking');
     }
     form.addEventListener('submit', event => {
       event.preventDefault(); const question = input.value.trim(); if (!question || question.length > UI_LIMITS.questionChars) return;
+      if (isSending) return;
+      isSending = true;
       input.value = ''; input.disabled = true; form.querySelector('button[type="submit"]').disabled = true;
-      answer(question).catch(() => { setState('Error'); addHistory('assistant', t('fail'), { local: true }); renderMessages(); }).finally(() => { input.disabled = false; form.querySelector('button[type="submit"]').disabled = false; input.focus(); });
+      clearBtn.disabled = true; syncBackend();
+      answer(question).catch(() => { setState('Error'); addHistory('assistant', t('fail'), { local: true }); renderMessages(); }).finally(() => { isSending = false; input.disabled = false; form.querySelector('button[type="submit"]').disabled = false; clearBtn.disabled = history.length === 0; syncBackend(); input.focus(); });
     });
     input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
 
@@ -491,16 +520,16 @@
     translateControls(); renderMessages();
 
     // Auto-enable Gemini AI mode when same-origin server endpoint is configured and user hasn't forced Mock Mode.
-    if (HEALTH_URL && !hasSavedMockPref) {
+    if (HEALTH_URL) {
       fetch(HEALTH_URL, { cache: 'no-store', signal: AbortSignal.timeout(2500) })
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-          if (data && data.configured === true && !hasSavedMockPref) {
-            prefs.mock = false;
-            syncBackend();
-          }
+          serviceAvailable = Boolean(data && data.configured === true);
+          if (!serviceAvailable) prefs.mock = true;
+          else if (!hasSavedMockPref) prefs.mock = false;
+          syncBackend();
         })
-        .catch(() => {});
+        .catch(() => { serviceAvailable = false; prefs.mock = true; syncBackend(); });
     }
 
     window.ValhanAssistant = {

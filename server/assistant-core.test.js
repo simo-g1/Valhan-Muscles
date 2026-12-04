@@ -5,9 +5,14 @@ import {
   buildAssistantSystemInstruction,
   buildAssistantUserPrompt,
   createRateLimiter,
+  createConcurrencyLimiter,
+  getGeminiErrorDetails,
+  isRetryableGeminiError,
+  parseRetryAfter,
   parseAssistantOutput,
   resolveGeminiApiKey,
   resolveGeminiModel,
+  withGeminiRetry,
   validateAssistantPayload
 } from './assistant-core.js';
 
@@ -44,6 +49,12 @@ test('validateAssistantPayload enforces fields, modes, languages, and bounds', (
   assert.equal(valid.ok, true);
   assert.equal(valid.value.message, 'How do I bench press?');
   assert.equal(valid.value.context.extraIgnored, undefined);
+
+  const duplicateCurrentMessage = validateAssistantPayload({
+    message: 'same question', mode: 'friendly', language: 'en', context: {},
+    history: [{ role: 'user', text: 'earlier' }, { role: 'user', text: 'same question' }]
+  });
+  assert.deepEqual(duplicateCurrentMessage.value.history, [{ role: 'user', text: 'earlier' }]);
 });
 
 test('parseAssistantOutput filters action allowlist, deduplicates, and caps reply length', () => {
@@ -57,12 +68,17 @@ test('parseAssistantOutput filters action allowlist, deduplicates, and caps repl
 
   const fenced = '```json\n{"reply":"OK","actions":["plans","unknown"]}\n```';
   assert.deepEqual(parseAssistantOutput(fenced), { reply: 'OK', actions: ['plans'] });
+  assert.equal(parseAssistantOutput('not json'), null);
+  assert.equal(parseAssistantOutput('{"reply":"  ","actions":[]}'), null);
 });
 
 test('prompt builders and rate limiter work deterministically', () => {
   const sys = buildAssistantSystemInstruction('guide', 'ar');
   assert.match(sys, /Arabic/);
   assert.match(sys, /Guide/);
+  assert.match(sys, /general exercise-technique questions/);
+  assert.match(sys, /cannot access them/);
+  assert.match(sys, /fixed repeated redirect/);
 
   const prompt = buildAssistantUserPrompt({
     message: 'اين التمارين؟',
@@ -77,4 +93,60 @@ test('prompt builders and rate limiter work deterministically', () => {
   assert.equal(allow('127.0.0.1', 1100), true);
   assert.equal(allow('127.0.0.1', 1200), false);
   assert.equal(allow('127.0.0.1', 62_000), true);
+});
+
+test('Gemini retry delay honors Retry-After and classifies only transient failures', async () => {
+  assert.equal(parseRetryAfter('2'), 2000);
+  assert.equal(parseRetryAfter('invalid'), null);
+  assert.deepEqual(getGeminiErrorDetails({ status: 503, upstreamCode: 'UNAVAILABLE', retryAfterMs: 1200 }), {
+    status: 503, code: 'UNAVAILABLE', retryAfterMs: 1200, category: 'http'
+  });
+  assert.equal(isRetryableGeminiError({ status: 503 }), true);
+  assert.equal(isRetryableGeminiError({ status: 429 }), true);
+  assert.equal(isRetryableGeminiError({ status: 400 }), false);
+  assert.equal(isRetryableGeminiError({ status: 504 }), false);
+  assert.equal(isRetryableGeminiError(Object.assign(new TypeError('timeout'), { name: 'TimeoutError' })), false);
+
+  const delays = [];
+  let calls = 0;
+  const result = await withGeminiRetry(async () => {
+    calls += 1;
+    if (calls === 1) throw Object.assign(new Error('transient'), { status: 503, retryAfterMs: 1200 });
+    return 'ok';
+  }, { random: () => 0, sleep: async ms => delays.push(ms) });
+  assert.equal(result, 'ok');
+  assert.equal(calls, 2);
+  assert.deepEqual(delays, [1200]);
+
+  calls = 0;
+  await assert.rejects(withGeminiRetry(async () => {
+    calls += 1;
+    throw Object.assign(new Error('permanent'), { status: 400 });
+  }, { sleep: async () => {} }));
+  assert.equal(calls, 1);
+
+  calls = 0;
+  await assert.rejects(withGeminiRetry(async () => {
+    calls += 1;
+    throw Object.assign(new Error('rate limited'), { status: 429, retryAfterMs: 30_000 });
+  }, { sleep: async () => {} }));
+  assert.equal(calls, 1);
+});
+
+test('Gemini concurrency limiter caps active calls and releases slots once', async () => {
+  const limiter = createConcurrencyLimiter(2);
+  const releaseOne = limiter.tryAcquire();
+  const releaseTwo = limiter.tryAcquire();
+  assert.equal(typeof releaseOne, 'function');
+  assert.equal(typeof releaseTwo, 'function');
+  assert.equal(limiter.active, 2);
+  assert.equal(limiter.tryAcquire(), null);
+  releaseOne();
+  releaseOne();
+  assert.equal(limiter.active, 1);
+  const releaseThree = limiter.tryAcquire();
+  assert.equal(typeof releaseThree, 'function');
+  releaseTwo();
+  releaseThree();
+  assert.equal(limiter.active, 0);
 });

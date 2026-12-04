@@ -17,6 +17,9 @@
     "express": "^4.21.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }
