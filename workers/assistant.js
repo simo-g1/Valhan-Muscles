@@ -90,7 +90,7 @@ export default {
     const apiKey = [env.VALHAN_GEMINI_KEY, env.GEMINI_API_KEY].find(value => typeof value === 'string' && value.trim())?.trim();
     if (!apiKey) return json({ error: 'AI service is not configured' }, 401, responseOrigin);
     const rawModel = /^[a-zA-Z0-9._-]{3,80}$/.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : '';
-    const model = !rawModel || /^gemini-(1\.5|2\.0|pro)/i.test(rawModel) ? 'gemini-4-hydrogen' : rawModel;
+    const model = !rawModel || /^gemini-(1\.5|2\.0|pro)/i.test(rawModel) ? 'gemini-3.5-flash-lite' : rawModel;
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     let upstream;
     try {

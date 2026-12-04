@@ -17,11 +17,12 @@ test('resolveGeminiApiKey prefers VALHAN_GEMINI_KEY and keeps the legacy alias',
   assert.equal(resolveGeminiApiKey({}), '');
 });
 
-test('resolveGeminiModel rejects deprecated models and uses gemini-4-hydrogen default', () => {
+test('resolveGeminiModel rejects deprecated models and uses gemini-3.5-flash-lite default', () => {
   assert.equal(resolveGeminiModel(''), DEFAULT_MODEL);
   assert.equal(resolveGeminiModel('gemini-2.0-flash'), DEFAULT_MODEL);
   assert.equal(resolveGeminiModel('gemini-1.5-pro'), DEFAULT_MODEL);
   assert.equal(resolveGeminiModel('gemini-4-hydrogen'), 'gemini-4-hydrogen');
+  assert.equal(resolveGeminiModel('gemini-3.5-flash-lite'), 'gemini-3.5-flash-lite');
   assert.equal(resolveGeminiModel('gemini-3.1-flash-lite'), 'gemini-3.1-flash-lite');
 });
 

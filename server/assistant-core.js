@@ -21,7 +21,7 @@ export const ALLOWED_ACTIONS = new Set([
   'nutrition',
   'dashboard'
 ]);
-export const DEFAULT_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DEPRECATED_MODELS = new Set([
   'gemini-1.5-flash',
   'gemini-1.5-pro',
