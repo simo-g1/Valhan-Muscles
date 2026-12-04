@@ -1,0 +1,8 @@
+{
+  "name": "VALHAN MUSCLES",
+  "description": "VALHAN MUSCLES — Structured workout plans, interactive workout builder, exercise library, muscle anatomy explorer, academy, and training dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
