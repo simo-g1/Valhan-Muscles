@@ -34,6 +34,13 @@ const DEPRECATED_MODELS = new Set([
 const validText = (value, max) =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
+export function resolveGeminiApiKey(env = process.env) {
+  for (const candidate of [env.VALHAN_GEMINI_KEY, env.GEMINI_API_KEY]) {
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+  }
+  return '';
+}
+
 export function resolveGeminiModel(candidate) {
   const clean = typeof candidate === 'string' ? candidate.trim() : '';
   if (!clean || !/^[a-zA-Z0-9._-]{3,80}$/.test(clean) || DEPRECATED_MODELS.has(clean)) {

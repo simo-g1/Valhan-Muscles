@@ -6,9 +6,16 @@ import {
   buildAssistantUserPrompt,
   createRateLimiter,
   parseAssistantOutput,
+  resolveGeminiApiKey,
   resolveGeminiModel,
   validateAssistantPayload
 } from './assistant-core.js';
+
+test('resolveGeminiApiKey prefers VALHAN_GEMINI_KEY and keeps the legacy alias', () => {
+  assert.equal(resolveGeminiApiKey({ VALHAN_GEMINI_KEY: ' primary ', GEMINI_API_KEY: 'legacy' }), 'primary');
+  assert.equal(resolveGeminiApiKey({ GEMINI_API_KEY: ' legacy ' }), 'legacy');
+  assert.equal(resolveGeminiApiKey({}), '');
+});
 
 test('resolveGeminiModel rejects deprecated models and uses gemini-4-hydrogen default', () => {
   assert.equal(resolveGeminiModel(''), DEFAULT_MODEL);

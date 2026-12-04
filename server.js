@@ -1,4 +1,5 @@
 import express from 'express';
+import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -8,12 +9,14 @@ import {
   buildAssistantUserPrompt,
   createRateLimiter,
   parseAssistantOutput,
+  resolveGeminiApiKey,
   resolveGeminiModel,
   validateAssistantPayload
 } from './server/assistant-core.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -40,7 +43,7 @@ app.get('/api/assistant/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
-    configured: Boolean(process.env.GEMINI_API_KEY),
+    configured: Boolean(resolveGeminiApiKey()),
     model: resolveGeminiModel(process.env.GEMINI_MODEL)
   });
 });
@@ -59,10 +62,10 @@ app.post('/api/assistant', async (req, res) => {
     return res.status(check.status).json({ error: check.error });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     return res.status(401).json({
-      error: 'Gemini API key is not configured on the server. Set GEMINI_API_KEY in Settings > Secrets.'
+      error: 'Gemini API key is not configured on the server. Set VALHAN_GEMINI_KEY in the server environment.'
     });
   }
 
@@ -70,6 +73,8 @@ app.post('/api/assistant', async (req, res) => {
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
+      timeout: 15_000,
+      retryOptions: { attempts: 1 },
       headers: {
         'User-Agent': 'aistudio-build'
       }
@@ -110,8 +115,11 @@ app.post('/api/assistant', async (req, res) => {
     if (status === 401 || status === 403) {
       return res.status(status).json({ error: 'AI configuration or access error' });
     }
+    if (status === 408 || status === 504) {
+      return res.status(503).json({ error: 'AI upstream timed out' });
+    }
     if (status === 400 || status === 404) {
-      return res.status(502).json({ error: err?.message || 'AI request failed' });
+      return res.status(502).json({ error: 'AI request rejected' });
     }
     return res.status(503).json({ error: 'AI upstream unavailable' });
   }

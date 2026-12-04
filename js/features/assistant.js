@@ -34,7 +34,7 @@
       safety: 'محتوى تعليمي، وليس تشخيصًا طبيًا. لا تشارك بيانات حساسة.',
       errors: {
         429: 'وصلنا حد الطلبات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.',
-        401: 'إعداد Gemini غير مكتمل على الخادم (تحقق من GEMINI_API_KEY في Settings > Secrets). الوضع المحلي ما زال متاحًا.',
+        401: 'إعداد Gemini غير مكتمل على الخادم (تحقق من VALHAN_GEMINI_KEY في إعدادات الخادم). الوضع المحلي ما زال متاحًا.',
         403: 'الخدمة غير مصرّح بها حاليًا. استخدم الوضع المحلي أو تواصل مع إدارة الموقع.',
         5: 'خدمة الذكاء الاصطناعي غير متاحة مؤقتًا.'
       },
@@ -59,7 +59,7 @@
       safety: 'Educational only, not medical advice. Do not share sensitive information.',
       errors: {
         429: 'The request limit was reached. Wait a moment and try again.',
-        401: 'Gemini is not configured on the server (check GEMINI_API_KEY in Settings > Secrets). Local mode is still available.',
+        401: 'Gemini is not configured on the server (check VALHAN_GEMINI_KEY in server settings). Local mode is still available.',
         403: 'The service is not authorized. Use local mode or contact the site owner.',
         5: 'The AI service is temporarily unavailable.'
       },

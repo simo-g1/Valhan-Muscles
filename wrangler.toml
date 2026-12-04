@@ -10,4 +10,5 @@ GEMINI_MODEL = "gemini-4-hydrogen"
 RATE_LIMIT_PER_MINUTE = "12"
 
 # Configure the credential as a Cloudflare Worker secret, never here:
-#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put VALHAN_GEMINI_KEY
+# Legacy GEMINI_API_KEY remains accepted as a fallback.
