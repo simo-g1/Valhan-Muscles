@@ -9,9 +9,9 @@
   const SIZES = ['small', 'medium', 'large'];
   const APPEARANCES = ['system', 'dark', 'light'];
   let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch {}
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch { }
   let legacyLang = null, legacyTheme = null;
-  try { legacyLang = localStorage.getItem('valhan-lang'); legacyTheme = localStorage.getItem('valhan-theme'); } catch {}
+  try { legacyLang = localStorage.getItem('valhan-lang'); legacyTheme = localStorage.getItem('valhan-theme'); } catch { }
   const lang = saved.lang === 'en' || (!saved.lang && legacyLang === 'en') ? 'en' : 'ar';
   const appearance = APPEARANCES.includes(saved.appearance) ? saved.appearance : (legacyTheme === 'light' ? 'light' : legacyTheme === 'dark' ? 'dark' : 'system');
   const prefersLight = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)').matches;
@@ -38,10 +38,12 @@
         root.dataset.valhanEntering = dir;
       }
     }
-  } catch {}
+  } catch { }
 
   // Common bootstrap integration: deferred content scripts complete before DOMContentLoaded.
   document.addEventListener('DOMContentLoaded', () => {
+    window.VALHAN_ASSISTANT_API =
+      'https://valhan-ai-assistant.simonot82.workers.dev/api/assistant';
     if (document.querySelector('[data-valhan-assistant-loader]')) return;
     const siteRoot = (document.body?.dataset.root || '.').replace(/\/+$/, '');
     const loader = document.createElement('script');

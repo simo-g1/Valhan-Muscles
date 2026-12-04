@@ -54,7 +54,7 @@ function parseModelOutput(raw) {
   let parsed;
   try { parsed = JSON.parse(raw); } catch {
     const match = raw.match(/\{[\s\S]*\}/);
-    if (match) { try { parsed = JSON.parse(match[0]); } catch {} }
+    if (match) { try { parsed = JSON.parse(match[0]); } catch { } }
   }
   if (parsed && typeof parsed.reply === 'string' && parsed.reply.trim()) {
     const actions = Array.isArray(parsed.actions) ? [...new Set(parsed.actions.filter(action => typeof action === 'string' && ALLOWED_ACTIONS.has(action)))].slice(0, 3) : [];
@@ -111,10 +111,27 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const requestOrigin = request.headers.get('Origin') || '';
-    const configuredOrigin = env.ALLOWED_ORIGIN || '*';
-    const originAllowed = configuredOrigin === '*' || requestOrigin === configuredOrigin;
-    const responseOrigin = configuredOrigin === '*' ? '*' : configuredOrigin;
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(responseOrigin) });
+    const configuredOrigins = (env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || '')
+      .split(',')
+      .map(origin => origin.trim())
+      .filter(Boolean);
+
+    const originAllowed =
+      configuredOrigins.includes('*') ||
+      configuredOrigins.includes(requestOrigin);
+
+    const responseOrigin = configuredOrigins.includes('*')
+      ? '*'
+      : originAllowed
+        ? requestOrigin
+        : configuredOrigins[0] || '';
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: originAllowed ? 204 : 403,
+        headers: corsHeaders(responseOrigin)
+      });
+    }
     if (url.pathname === '/api/assistant/health' && request.method === 'GET') {
       if (!originAllowed) return json({ error: 'Origin not allowed' }, 403, responseOrigin);
       return json({ ok: true, configured: Boolean(env.VALHAN_GEMINI_KEY || env.GEMINI_API_KEY), model: /^[a-zA-Z0-9._-]{3,80}$/.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : 'gemini-3.5-flash-lite' }, 200, responseOrigin);

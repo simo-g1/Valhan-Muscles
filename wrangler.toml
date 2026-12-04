@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 # Set this to the exact public website origin, e.g. https://simo-g1.github.io
-ALLOWED_ORIGIN = "https://simo-g1.github.io"
+ALLOWED_ORIGINS = "https://simo-g1.github.io,http://localhost:3000"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 RATE_LIMIT_PER_MINUTE = "12"
 
