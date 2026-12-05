@@ -3,16 +3,148 @@
 
   window.ValhanWhatsNew = [
     {
-      id: 'v21-navigation-fonts',
+      id: 'v3-updates-help-center',
       category: 'features',
-      date: '2026-12-02',
+      date: '2026-12-05',
       title: {
-        ar: 'تطوير الهيدر وشريط التنقل والخطوط المحلية',
-        en: 'Redesigned Header Pill & Self-Hosted Fonts'
+        ar: 'إطلاق صفحة سجل التحديثات ومركز المساعدة',
+        en: 'Site Updates Changelog & Help Center'
       },
       desc: {
-        ar: 'قائمة تنقل مجمّعة بتصميم زجاجي مع مؤشر تفاعلي منزلق، وخطوط عربية وإنجليزية مستضافة محليًا لسرعة وثبات أعلى.',
-        en: 'Glassmorphic grouped navigation with an interactive sliding pill and self-hosted local Arabic & English fonts.'
+        ar: 'إضافة صفحة سجل التحديثات الزمني الكامل ومركز المساعدة ثنائي اللغة مع بطاقات الشروحات (بانتظار روابط الفيديو) والأسئلة الشائعة، ومعاينة مختصرة في الرئيسية.',
+        en: 'Added the chronological Site Updates page and bilingual Help Center featuring tutorial cards, verified FAQs, and compact homepage previews.'
+      },
+      action: {
+        href: './pages/help.html',
+        labelAr: 'افتح مركز المساعدة',
+        labelEn: 'Open Help Center'
+      }
+    },
+    {
+      id: 'v3-robot-refinement',
+      category: 'improvements',
+      date: '2026-12-05',
+      title: {
+        ar: 'تطوير واقعية روبوت VALHAN AI وإصلاح هيدر الجوال',
+        en: 'Refined VALHAN AI Robot Realism & Mobile Header'
+      },
+      desc: {
+        ar: 'تصميم معدني أكثر واقعية متناغم مع ألوان المنصة، تتبع فقاعة الكلام أثناء المشي والطيران، تحية عند التحويم، تبديل الراحة/الإيقاظ، وإصلاح تجاوز الهيدر على الهواتف.',
+        en: 'Realistic metallic robot styling synced with site accents, live speech-bubble tracking, hover greeting, Rest/Wake toggle, and responsive mobile header drawer.'
+      },
+      action: {
+        type: 'assistant',
+        labelAr: 'جرّب VALHAN AI',
+        labelEn: 'Try VALHAN AI'
+      }
+    },
+    {
+      id: 'commit-5f0886a',
+      category: 'improvements',
+      date: '2026-12-05',
+      commit: '5f0886a',
+      title: {
+        ar: 'تنظيف تتبع ملفات التوثيق وتنظيم هيكل المشروع',
+        en: 'Clean Up Project Structure & Organize Assets'
+      },
+      desc: {
+        ar: 'إعادة تنظيم الأصول ومجلدات المشروع وفصل ملفات التوثيق عن التتبع الأساسي لتحضير بيئة عمل نظيفة.',
+        en: 'Reorganized project structure and assets and stopped tracking redundant markdown documentation clutter (includes commit e2f1574).'
+      },
+      action: {
+        href: './index.html',
+        labelAr: 'استعرض المنصة',
+        labelEn: 'Explore Site'
+      }
+    },
+    {
+      id: 'commit-3da7fad',
+      category: 'features',
+      date: '2026-12-04',
+      commit: '3da7fad',
+      title: {
+        ar: 'دمج مساعد VALHAN AI V3 رسميًا في الفرع الرئيسي',
+        en: 'Integrate VALHAN AI V3 into Main Release'
+      },
+      desc: {
+        ar: 'دمج تجربة مساعد VALHAN AI V3 التفاعلية وإعدادات النطاقات والأمان الخاصة بالخادم المحلي والإنتاج.',
+        en: 'Merged VALHAN AI V3 into main (PR #1) alongside production/local origin configuration and assistant stability checkpoints (8024122, 169c4b5).'
+      },
+      action: {
+        type: 'assistant',
+        labelAr: 'افتح المساعد',
+        labelEn: 'Open Assistant'
+      }
+    },
+    {
+      id: 'commit-71c81bf',
+      category: 'tools',
+      date: '2026-12-04',
+      commit: '71c81bf',
+      title: {
+        ar: 'تأمين مفاتيح الخادم وحدود الطلبات وإعداد وضع AI MODE',
+        en: 'Secure Server Credentials, Request Bounds & Default AI Mode'
+      },
+      desc: {
+        ar: 'تهيئة تحميل المفاتيح على الخادم فقط، وتحديد أحجام الطلبات ومعدل الاستخدام، وضبط النموذج الافتراضي السريع لاستجابات المساعد.',
+        en: 'Configured server-only secret loading, strict request/payload bounds, and lightweight default response configuration (baa4648).'
+      },
+      action: {
+        type: 'assistant',
+        labelAr: 'تحدّث مع المساعد',
+        labelEn: 'Chat with AI'
+      }
+    },
+    {
+      id: 'commit-8e99b25',
+      category: 'features',
+      date: '2026-12-03',
+      commit: '8e99b25',
+      title: {
+        ar: 'إطلاق VALHAN AI BETA وتوطين الواجهة وCloudflare Worker',
+        en: 'VALHAN AI V3 Beta, Localization & Worker API'
+      },
+      desc: {
+        ar: 'تطوير النسخة التجريبية من VALHAN AI، توطين الواجهة العربية والإنجليزية، التحقق من إجراءات التنقل المسموحة، وبناء Cloudflare Worker الآمن.',
+        en: 'Released VALHAN AI BETA with Arabic/English localization, allowlisted navigation actions, shared bootstrap loader, and Cloudflare Worker API (f9e1301, 9209ed9, fcab336, 7afe039).'
+      },
+      action: {
+        type: 'assistant',
+        labelAr: 'افتح VALHAN AI',
+        labelEn: 'Launch Assistant'
+      }
+    },
+    {
+      id: 'commit-cf68006',
+      category: 'features',
+      date: '2026-12-02',
+      commit: 'cf68006',
+      title: {
+        ar: 'إضافة مشهد الدخول Hook Scene التفاعلي بالرئيسية',
+        en: 'Theme-Reactive Cinematic Hook Scene Intro'
+      },
+      desc: {
+        ar: 'تصميم شاشة تحميل وبداية حركية متجاوبة مع لون ومظهر المنصة عند دخول الصفحة الرئيسية مع احترام خيار تقليل الحركة.',
+        en: 'Added theme-reactive Hook Scene loading intro on the homepage synchronized with active appearance and accent settings.'
+      },
+      action: {
+        href: './index.html',
+        labelAr: 'شاهد الرئيسية',
+        labelEn: 'View Home'
+      }
+    },
+    {
+      id: 'commit-d2031f6',
+      category: 'features',
+      date: '2026-12-02',
+      commit: 'd2031f6',
+      title: {
+        ar: 'إعادة تصميم V2: التخصيص، شريط التنقل، والتغذية (14+)',
+        en: 'V2 Redesign: Personalization, Navigation & Nutrition (14+)'
+      },
+      desc: {
+        ar: 'إطلاق قائمة التنقل الزجاجية، إعدادات الألوان الستة والخطوط المحلية، صفحة السعرات والتثقيف الغذائي 14+، ونقل الأدوات والقاموس لمكانها الأنسب.',
+        en: 'Complete V2 UI/UX overhaul with sliding header pill, 6 accent themes, self-hosted fonts, cross-page transitions, Nutrition (14+), and streamlined Exercise Tools & Glossary.'
       },
       action: {
         type: 'settings',
@@ -21,93 +153,231 @@
       }
     },
     {
-      id: 'v21-nutrition-14plus',
-      category: 'tools',
-      date: '2026-12-02',
-      title: {
-        ar: 'صفحة مستقلة للسعرات والتثقيف الغذائي (14+)',
-        en: 'Dedicated Calories & Nutrition Page (14+)'
-      },
-      desc: {
-        ar: 'حاسبة طاقة تثقيفية تبدأ من 14 سنة بوضع آمن ومناسب لمرحلة النمو، إلى جانب مبادئ التغذية المتوازنة والاستشفاء.',
-        en: 'Educational BMR/TDEE reference starting at age 14+ with growth-safe teen guidance alongside balanced nutrition education.'
-      },
-      action: {
-        href: './pages/nutrition.html',
-        labelAr: 'افتح السعرات والتغذية',
-        labelEn: 'Open Nutrition'
-      }
-    },
-    {
-      id: 'v21-exercises-glossary',
+      id: 'commit-538b679',
       category: 'improvements',
-      date: '2026-12-02',
+      date: '2026-12-01',
+      commit: '538b679',
       title: {
-        ar: 'تنظيم لوحة التدريب ونقل الأدوات والقاموس',
-        en: 'Focused Dashboard, Exercise Tools & Academy Glossary'
+        ar: 'تحديث وسوم المشاركة الاجتماعية OpenGraph',
+        en: 'Update OpenGraph Social Share Metadata'
       },
       desc: {
-        ar: 'مقارنة التمارين والبدائل ومستكشف المعدات أصبحت داخل مكتبة التمارين، وقاموس اللياقة انتقل إلى الأكاديمية.',
-        en: 'Comparison, alternatives, and equipment explorer now live in Exercises, while the Fitness Glossary moved into Academy.'
+        ar: 'تحسين وصف المشاركة الاجتماعية ومواءمة بيانات العرض لروابط الموقع.',
+        en: 'Updated og:description metadata for cleaner social link previews.'
       },
       action: {
-        href: './pages/exercises.html#exercise-tools',
-        labelAr: 'استكشف أدوات التمارين',
-        labelEn: 'Explore Exercise Tools'
+        href: './index.html',
+        labelAr: 'الرئيسية',
+        labelEn: 'Homepage'
       }
     },
     {
-      id: 'v2-builder-redesign',
-      category: 'tools',
-      date: '2026-12-01',
+      id: 'commit-a01419e',
+      category: 'fixes',
+      date: '2026-11-26',
+      commit: 'a01419e',
       title: {
-        ar: 'تحديث منشئ الخطط التدريبية',
-        en: 'Redesigned Workout Builder'
+        ar: 'تحسين دقة صور التمارين وإضافة بدائل احتياطية',
+        en: 'Improve Exercise Image Accuracy & Fallback Placeholders'
       },
       desc: {
-        ar: 'ملخص فوري للخطة، فلاتر عضلات داخل نافذة اختيار التمارين، وإعداد وقت الراحة مع تصدير PDF.',
-        en: 'Live plan summary, muscle filters in the exercise picker, optional rest configuration, and print-ready PDF export.'
+        ar: 'مراجعة مسارات صور التمارين وضمان ظهور عناصر احتياطية منظمة عند تعذر تحميل أي صورة.',
+        en: 'Improved exercise illustration accuracy and added clean fallback placeholders across cards and modals.'
+      },
+      action: {
+        href: './pages/exercises.html',
+        labelAr: 'مكتبة التمارين',
+        labelEn: 'Exercise Library'
+      }
+    },
+    {
+      id: 'commit-4cf834b',
+      category: 'exercises',
+      date: '2026-11-26',
+      commit: '4cf834b',
+      title: {
+        ar: 'توسيع تمارين الكارديو وتفعيل مركز المحفوظات عبر الصفحات',
+        en: 'Expand Cardio Library & Cross-Page Saved Hub'
+      },
+      desc: {
+        ar: 'إصلاح مسارات الصور، توسيع مكتبة الكارديو والتمارين، وتفعيل مركز المحفوظات الموحد في جميع الصفحات.',
+        en: 'Repaired exercise image paths, expanded cardio and strength library entries, and enabled the Saved Hub across all pages.'
+      },
+      action: {
+        type: 'saved',
+        labelAr: 'افتح المحفوظات',
+        labelEn: 'Open Saved Hub'
+      }
+    },
+    {
+      id: 'commit-f711cec',
+      category: 'tools',
+      date: '2026-11-24',
+      commit: 'f711cec',
+      title: {
+        ar: 'تطوير تشريح العضلات، منشئ الخطط، ولوحة التدريب',
+        en: 'Enhance Anatomy Map, Workout Builder & Dashboard'
+      },
+      desc: {
+        ar: 'تحسين التفاعل مع خريطة العضلات وتطوير تجربة بناء الجداول وتصدير PDF ولوحة متابعة التدريب.',
+        en: 'Upgraded interactive muscle anatomy selection, custom workout builder workflow, and training dashboard features (includes 3429b96).'
       },
       action: {
         href: './pages/workout-builder.html',
-        labelAr: 'افتح منشئ الخطط',
-        labelEn: 'Open Builder'
+        labelAr: 'منشئ الخطط',
+        labelEn: 'Workout Builder'
       }
     },
     {
-      id: 'content-anatomy',
-      category: 'exercises',
-      date: '2026-12-01',
+      id: 'commit-7200327',
+      category: 'features',
+      date: '2026-11-23',
+      commit: '7200327',
       title: {
-        ar: 'خريطة تشريح العضلات ومكتبة التمارين',
-        en: 'Interactive Muscle Anatomy & Exercise Library'
+        ar: 'إضافة باقات التدريب الأونلاين والتواصل في صفحة المدرب',
+        en: 'Add Online Coaching Packages & Contact Channels'
       },
       desc: {
-        ar: 'استكشف العضلات المستهدفة وتصفح التمارين المرتبطة بها مع إرشادات الأداء والمعدات.',
-        en: 'Explore target muscle groups and browse linked exercises with execution cues and equipment details.'
+        ar: 'تنظيم بيانات المدرب محمد حاتم، باقات التدريب الأونلاين، وأقسام التواصل عبر واتساب وإنستغرام مع صور الفريق.',
+        en: 'Added centralized coach config, online coaching packages, WhatsApp/Instagram contact sections, and team photos (d08707b, ffad84b, 95f8152).'
+      },
+      action: {
+        href: './pages/coach.html',
+        labelAr: 'صفحة المدرب',
+        labelEn: 'Coach Page'
+      }
+    },
+    {
+      id: 'commit-a8b19b3',
+      category: 'fixes',
+      date: '2026-11-23',
+      commit: 'a8b19b3',
+      title: {
+        ar: 'تحسين تفاعلات التشريح والتنقل وتخطيط التدريب',
+        en: 'Refine Anatomy Interactions, Navigation & Training Layouts'
+      },
+      desc: {
+        ar: 'ضبط استجابة نقاط العضلات في صفحة التشريح وتحسين التنقل وتوزيع لوحة التدريب.',
+        en: 'Refined anatomy map interactions, navigation flow, and training dashboard layouts (8e049dd).'
       },
       action: {
         href: './pages/anatomy.html',
-        labelAr: 'استكشف التشريح',
-        labelEn: 'Explore Anatomy'
+        labelAr: 'تشريح العضلات',
+        labelEn: 'Muscle Anatomy'
       }
     },
     {
-      id: 'content-academy',
-      category: 'articles',
-      date: '2026-12-01',
+      id: 'commit-951fcc1',
+      category: 'fixes',
+      date: '2026-11-17',
+      commit: '951fcc1',
       title: {
-        ar: 'أكاديمية التدريب وقاموس اللياقة',
-        en: 'Training Academy & Fitness Glossary'
+        ar: 'تحسين مزامنة المحفوظات والتحقق من البيانات',
+        en: 'Improve Saved-Content Validation & Cross-Page Sync'
       },
       desc: {
-        ar: 'مقالات منظمة حول برمجة التدريب والحجم والاستشفاء والتغذية، مدعومة بقاموس المصطلحات الرياضية.',
-        en: 'Structured articles covering training programming, volume, recovery, nutrition, and the fitness glossary.'
+        ar: 'ضبط التحقق من العناصر المحفوظة ومزامنة عداد المحفوظات فورًا عبر جميع صفحات المنصة.',
+        en: 'Improved bookmark validation and instant cross-page Saved Hub synchronization.'
+      },
+      action: {
+        href: './pages/dashboard.html',
+        labelAr: 'لوحة التدريب',
+        labelEn: 'Dashboard'
+      }
+    },
+    {
+      id: 'commit-75836b5',
+      category: 'tools',
+      date: '2026-11-17',
+      commit: '75836b5',
+      title: {
+        ar: 'إضافة لوحة التدريب المتكاملة وأدوات المتابعة',
+        en: 'Add Integrated Training Dashboard & Tools'
+      },
+      desc: {
+        ar: 'تأسيس لوحة التحكم لتوثيق الجلسات، التقويم التدريبي، تتبع التقدم، والنسخ الاحتياطي JSON/CSV.',
+        en: 'Launched integrated Training Dashboard with session logging, calendar tracking, progress stats, and backups (c708134).'
+      },
+      action: {
+        href: './pages/dashboard.html',
+        labelAr: 'افتح اللوحة',
+        labelEn: 'Open Dashboard'
+      }
+    },
+    {
+      id: 'commit-2b98b4d',
+      category: 'improvements',
+      date: '2026-11-17',
+      commit: '2b98b4d',
+      title: {
+        ar: 'إعادة هيكلة البنية البرمجية وتحسين التجاوب',
+        en: 'Finalize Modular Architecture & Responsive Cleanup'
+      },
+      desc: {
+        ar: 'تنظيم بنية ملفات JavaScript، استعادة صفحة الخطط، إزالة ملفات قديمة غير مستخدمة، وتحسين الاستجابة للشاشات.',
+        en: 'Finalized modular architecture, restored plans-page.js, removed unused files, and improved mobile responsiveness (a534949, 9a6f406, 93fe81d).'
+      },
+      action: {
+        href: './pages/workout-plans.html',
+        labelAr: 'خطط التدريب',
+        labelEn: 'Workout Plans'
+      }
+    },
+    {
+      id: 'commit-28cacfb',
+      category: 'articles',
+      date: '2026-11-16',
+      commit: '28cacfb',
+      title: {
+        ar: 'تطوير منشئ الخطط، الجداول، وأكاديمية التدريب',
+        en: 'Enhance Workout Builder, Plans & Academy'
+      },
+      desc: {
+        ar: 'توسيع محتوى الأكاديمية والمقالات وتحسين أدوات بناء الجداول وتفاصيل الخطط التدريبية.',
+        en: 'Expanded Fitness Academy educational guides and upgraded Workout Builder and ready-made plan views.'
       },
       action: {
         href: './pages/academy.html',
-        labelAr: 'تصفح الأكاديمية',
-        labelEn: 'Browse Academy'
+        labelAr: 'الأكاديمية',
+        labelEn: 'Academy'
+      }
+    },
+    {
+      id: 'commit-013d11a',
+      category: 'features',
+      date: '2026-11-15',
+      commit: '013d11a',
+      title: {
+        ar: 'إضافة صفحات المطور والمدرب وتنسيق العرض',
+        en: 'Add Team Portfolios & Fix Exercise Reveal'
+      },
+      desc: {
+        ar: 'بناء صفحات البورتفوليو للمطور سيمو والمدرب محمد حاتم، وتنظيف تنسيق HTML وإصلاح ظهور بطاقات التمارين.',
+        en: 'Completed team portfolio pages (Developer Simo & Coach Mohamed Hatem) and fixed HTML formatting and exercise reveal animations (acdd6d4).'
+      },
+      action: {
+        href: './pages/our-team.html',
+        labelAr: 'فريق العمل',
+        labelEn: 'Our Team'
+      }
+    },
+    {
+      id: 'commit-8343652',
+      category: 'features',
+      date: '2026-11-15',
+      commit: '8343652',
+      title: {
+        ar: 'الإطلاق الأول لمنصة VALHAN MUSCLES',
+        en: 'Initial Foundation & First VALHAN MUSCLES Updates'
+      },
+      desc: {
+        ar: 'أول التزام لبناء منصة VALHAN MUSCLES ثنائية اللغة مع الصفحات الأساسية وجداول التدريب ومكتبة التمارين.',
+        en: 'Initial repository commit and early V1 updates establishing the bilingual VALHAN MUSCLES structure, plans, and exercises (22f969b, 97976ff).'
+      },
+      action: {
+        href: './pages/workout-plans.html',
+        labelAr: 'استعرض الخطط',
+        labelEn: 'Browse Plans'
       }
     }
   ];

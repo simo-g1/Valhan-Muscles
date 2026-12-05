@@ -1,95 +1,1161 @@
-/* VALHAN AI mascot — uses platform tokens and logical positioning for RTL/LTR. */
-#valhan-assistant { --va-blue:#38bdf8; --va-blue-glow:rgba(56,189,248,.42); --va-metal:#d7e0e9; --va-dark:#11151c; --va-panel:var(--surface); color:var(--text); font-family:var(--font); }
-#valhan-assistant *, #valhan-assistant *::before, #valhan-assistant *::after { box-sizing:border-box; }
-#valhan-assistant button, #valhan-assistant select, #valhan-assistant textarea { font:inherit; }
-#valhan-assistant button { cursor:pointer; }
-#valhan-assistant button:disabled { cursor:not-allowed; }
-#valhan-assistant button:focus-visible, #valhan-assistant a:focus-visible, #valhan-assistant select:focus-visible, #valhan-assistant textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-#valhan-assistant .va-launcher { position:fixed; z-index:9990; inset-inline-end:20px; inset-block-end:20px; width:68px; height:68px; border:1px solid color-mix(in srgb,var(--va-blue) 70%,var(--line)); border-radius:50%; background:radial-gradient(circle at 35% 25%,#29394c,#10141b 70%); color:white; box-shadow:0 10px 32px #0007,0 0 25px var(--va-blue-glow); display:grid; place-items:center; }
-#valhan-assistant .va-launcher-orbit { position:absolute; inset:-5px; border:1px solid #38bdf85c; border-radius:50%; animation:va-orbit 8s linear infinite; }
-#valhan-assistant .va-launcher-dot { position:absolute; inset-inline-end:4px; inset-block-start:5px; width:10px;height:10px;background:#4ade80;border:2px solid #111;border-radius:50%; }
-#valhan-assistant .va-launcher-image { width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 15%; }
-#valhan-assistant .va-panel { position:fixed;z-index:9991;inset-inline-end:16px;inset-block-end:100px;width:min(390px,calc(100vw - 24px));height:min(690px,calc(100dvh - 120px));min-height:400px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--va-panel);box-shadow:0 22px 70px #0008; }
-#valhan-assistant .va-panel[hidden] { display:none; }
-#valhan-assistant .va-header { display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,var(--surface),var(--card)); }
-#valhan-assistant .va-avatar { width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid #38bdf87a;border-radius:14px;background:#101b28;box-shadow:inset 0 0 16px #38bdf822; }
-#valhan-assistant .va-avatar { overflow:hidden; }
-#valhan-assistant .va-avatar img { width:100%;height:100%;object-fit:cover;object-position:50% 15%; }
-#valhan-assistant .va-heading { display:grid;flex:1;line-height:1.25; }
-#valhan-assistant .va-title { margin:0;letter-spacing:1.2px;font:800 1rem var(--head);color:var(--text); }
-#valhan-assistant .va-heading small { color:var(--muted);font-size:.76rem; }
-#valhan-assistant .va-close { width:42px;height:42px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--text);font-size:1.35rem;line-height:1; }
-#valhan-assistant .va-controls { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 13px;border-bottom:1px solid var(--line); }
-#valhan-assistant .va-controls label { display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.78rem; }
-#valhan-assistant .va-controls select { max-width:132px;min-height:36px;padding:5px 24px 5px 8px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--card); }
-#valhan-assistant .va-controls-end { display:flex;align-items:center;gap:6px; }
-#valhan-assistant .va-backend { min-height:34px;padding:4px 10px;border:1px solid #38bdf85e;border-radius:999px;background:#38bdf814;color:var(--va-blue);font-size:.74rem;font-weight:700; }
-#valhan-assistant[data-mock="true"] .va-backend { color:var(--muted);border-color:var(--line);background:var(--card2); }
-#valhan-assistant .va-clear { min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);font-size:.74rem;font-weight:600; }
-#valhan-assistant .va-clear:hover:not(:disabled) { color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); }
-#valhan-assistant .va-clear:disabled { opacity:.45; }
-#valhan-assistant .va-mascot-wrap { position:relative;flex:none;height:204px;padding-bottom:34px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 62%,#38bdf81c,transparent 58%);border-bottom:1px solid var(--line); }
-#valhan-assistant .va-mascot { position:relative;z-index:1;width:128px;height:170px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab;transform:translate(var(--drag-x,0),var(--drag-y,0)); }
-#valhan-assistant .va-mascot.is-positioned { position:absolute; }
-#valhan-assistant .va-mascot.is-dragging { cursor:grabbing;filter:drop-shadow(0 10px 17px #38bdf855); }
-#valhan-assistant .va-mascot-image { display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px #0007);transform-origin:50% 80%; }
-#valhan-assistant .va-mascot-actions { position:absolute;z-index:4;inset-inline:9px;inset-block-end:7px;display:flex;justify-content:center;gap:6px; }
-#valhan-assistant .va-mascot-actions button { min-width:36px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:.75rem; }
-#valhan-assistant .va-mascot-actions button[aria-pressed="true"] { border-color:var(--va-blue);color:var(--va-blue); }
-#valhan-assistant .va-state { flex:none;min-height:32px;padding:5px 13px;color:var(--muted);font-size:.78rem;text-align:center;border-bottom:1px solid var(--line); }
-#valhan-assistant .va-chat { flex:1;min-height:65px;overflow-y:auto;padding:12px 12px 5px;overscroll-behavior:contain; }
-#valhan-assistant .va-message { width:fit-content;max-width:90%;margin:0 0 9px;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:.86rem;line-height:1.55;overflow-wrap:anywhere; }
-#valhan-assistant .va-message p { margin:0;white-space:pre-wrap; }
-#valhan-assistant .va-user { margin-inline-start:auto;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft); }
-#valhan-assistant .va-thinking { color:var(--va-blue);letter-spacing:4px;animation:va-pulse 1s infinite alternate; }
-#valhan-assistant .va-local-badge { display:block;margin-top:5px;color:var(--muted);font-size:.68rem; }
-#valhan-assistant .va-feedback { display:flex;gap:5px;margin-top:7px; }
-#valhan-assistant .va-feedback button { width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface); }
-#valhan-assistant .va-feedback button.selected { border-color:var(--accent);background:var(--accent-soft); }
-#valhan-assistant .va-feedback button:disabled:not(.selected) { opacity:.45; }
-#valhan-assistant .va-action { display:inline-flex;align-items:center;min-height:34px;margin:7px 4px 0 0;padding:4px 9px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:8px;color:var(--accent-hover);font-size:.76rem;font-weight:700; }
-#valhan-assistant .va-quick { display:flex;gap:6px;padding:4px 11px 8px;overflow-x:auto;scrollbar-width:thin; }
-#valhan-assistant .va-quick button { flex:none;max-width:190px;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.72rem;white-space:nowrap; }
-#valhan-assistant .va-quick button:hover { color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); }
-#valhan-assistant .va-form { display:flex;gap:8px;padding:9px 11px;border-top:1px solid var(--line);background:var(--surface); }
-#valhan-assistant .va-form textarea { flex:1;resize:none;max-height:90px;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:.86rem;line-height:1.4; }
-#valhan-assistant .va-form button { flex:none;display:grid;place-items:center;width:46px;height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-contrast);font-weight:800; }
-#valhan-assistant[dir="rtl"] .va-form button svg { transform:scaleX(-1); }
-#valhan-assistant .va-form button:disabled { opacity:.55; }
-#valhan-assistant .va-disclaimer { margin:0;padding:0 12px 7px;background:var(--surface);color:var(--muted);font-size:.65rem;line-height:1.35;text-align:center; }
-#valhan-assistant .va-sr { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
-#valhan-assistant [data-state="Thinking"] .va-mascot-image { animation:va-think 1.2s ease-in-out infinite alternate; }
-#valhan-assistant [data-state="Idle"] .va-mascot-image { animation:va-idle 4.2s ease-in-out infinite; }
-#valhan-assistant [data-state="Happy"] .va-mascot-image,#valhan-assistant [data-state="Greeting"] .va-mascot-image { animation:va-greet .65s ease-in-out 2; }
-#valhan-assistant [data-state="Error"] .va-mascot-image { filter:drop-shadow(0 8px 12px #fb718588) saturate(.78); }
-#valhan-assistant [data-state="Sleeping"] .va-mascot-image { filter:grayscale(.7) brightness(.8) drop-shadow(0 8px 12px #0007); }
-#valhan-assistant [data-state="Talking"] .va-mascot-image { animation:va-respond .5s ease-in-out 2; }
-#valhan-assistant .va-mascot.lifting .va-mascot-image { filter:drop-shadow(0 0 12px #38bdf8aa); }
-#valhan-assistant .va-mascot-actions button:disabled { opacity:.55; }
-@keyframes va-orbit { to { transform:rotate(360deg); } }
-@keyframes va-pulse { to { opacity:.4; } }
-@keyframes va-idle { 50% { transform:translateY(-2px) rotate(.4deg); } }
-@keyframes va-think { to { transform:translateY(-3px) rotate(1deg);filter:drop-shadow(0 0 11px #38bdf877); } }
-@keyframes va-greet { 50% { transform:translateY(-5px) rotate(-2deg); } }
-@keyframes va-respond { 50% { transform:translateY(-2px) scale(1.015); } }
-@media (max-width:520px) { #valhan-assistant .va-launcher { inset-inline-end:14px;inset-block-end:14px;width:62px;height:62px; } #valhan-assistant .va-panel { inset-inline:8px;inset-block-end:max(84px,calc(env(safe-area-inset-bottom) + 74px));width:auto;height:min(690px,calc(100dvh - 98px - env(safe-area-inset-top)));min-height:min(360px,calc(100dvh - 110px));border-radius:17px; } #valhan-assistant .va-mascot-wrap { height:174px;padding-bottom:30px; } #valhan-assistant .va-mascot { transform:scale(.84) translate(var(--drag-x,0),var(--drag-y,0)); } #valhan-assistant .va-form { padding-bottom:max(9px,env(safe-area-inset-bottom)); } }
-@media (max-height:560px) {
-  #valhan-assistant .va-panel { inset-block-end:8px;height:calc(100dvh - 16px);min-height:0; }
-  #valhan-assistant .va-header { padding:6px 10px; }
-  #valhan-assistant .va-avatar { width:34px;height:34px;border-radius:10px; }
-  #valhan-assistant .va-close { width:36px;height:36px; }
-  #valhan-assistant .va-controls { padding:4px 10px; }
-  #valhan-assistant .va-mascot-wrap { height:112px;padding-bottom:28px; }
-  #valhan-assistant .va-mascot { width:82px;height:104px; }
-  #valhan-assistant .va-mascot-actions { inset-block-end:4px; }
-  #valhan-assistant .va-mascot-actions button { height:28px;min-width:32px;padding-inline:7px; }
-  #valhan-assistant .va-state { min-height:24px;padding:3px 10px; }
-  #valhan-assistant .va-chat { min-height:40px;padding:7px 10px 3px; }
-  #valhan-assistant .va-message { margin-bottom:6px;padding:7px 9px; }
-  #valhan-assistant .va-form { padding:5px 9px; }
-  #valhan-assistant .va-form textarea { min-height:38px;max-height:70px;padding:7px 9px; }
-  #valhan-assistant .va-form button { width:40px;height:38px; }
-  #valhan-assistant .va-disclaimer { padding-bottom:4px; }
+/* VALHAN AI V3 — Living Robot Companion, Contextual Guide & Redesigned Chat Interface */
+
+#valhan-assistant {
+  /* Robot identity (black/silver/blue with complementary accent harmony) */
+  --va-robot-accent: #38bdf8;
+  --va-robot-accent-hi: #bae6fd;
+  --va-robot-accent-deep: #0284c7;
+  --va-robot-glow: rgba(56, 189, 248, 0.38);
+
+  /* Chat panel complementary accent defaults (adapts dynamically to data-accent) */
+  --va-chat-a: #dc2626;
+  --va-chat-b: #f97316;
+  --va-chat-c: #fb7185;
+  --va-chat-ink: #ffffff;
+  --va-blue: var(--accent-hover, #f87171);
+  --va-blue-deep: var(--accent, #ef4444);
+  --va-blue-soft: var(--accent-soft, rgba(239, 68, 68, 0.14));
+  --va-blue-glow: color-mix(in srgb, var(--accent, #ef4444) 36%, transparent);
+
+  --va-panel-bg: var(--surface, #131318);
+  --va-card-bg: var(--card, #1a1a21);
+  --va-card2-bg: var(--card2, #22222b);
+  --va-border: var(--line, #2c2d37);
+  --va-text: var(--text, #f5f5f7);
+  --va-muted: var(--muted, #a4a6b3);
+  color: var(--va-text);
+  font-family: var(--font, "Cairo", system-ui, sans-serif);
 }
-@media (max-height:440px) { #valhan-assistant .va-quick { display:none; } }
-@media (prefers-reduced-motion:reduce) { #valhan-assistant *,#valhan-assistant *::before,#valhan-assistant *::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
+
+/* Distinct complementary robot vs chat accent palettes */
+:root[data-accent="red"] #valhan-assistant {
+  --va-robot-accent: #38bdf8;
+  --va-robot-accent-hi: #bae6fd;
+  --va-robot-accent-deep: #0284c7;
+  --va-robot-glow: rgba(56, 189, 248, 0.36);
+  --va-chat-a: #dc2626;
+  --va-chat-b: #ef4444;
+  --va-chat-c: #fb7185;
+  --va-chat-ink: #ffffff;
+}
+:root[data-accent="blue"] #valhan-assistant {
+  --va-robot-accent: #22d3ee;
+  --va-robot-accent-hi: #a5f3fc;
+  --va-robot-accent-deep: #0891b2;
+  --va-robot-glow: rgba(34, 211, 238, 0.38);
+  --va-chat-a: #1d4ed8;
+  --va-chat-b: #3b82f6;
+  --va-chat-c: #6366f1;
+  --va-chat-ink: #ffffff;
+}
+:root[data-accent="purple"] #valhan-assistant {
+  --va-robot-accent: #60a5fa;
+  --va-robot-accent-hi: #bfdbfe;
+  --va-robot-accent-deep: #0284c7;
+  --va-robot-glow: rgba(96, 165, 250, 0.38);
+  --va-chat-a: #6d28d9;
+  --va-chat-b: #8b5cf6;
+  --va-chat-c: #c084fc;
+  --va-chat-ink: #ffffff;
+}
+:root[data-accent="green"] #valhan-assistant {
+  --va-robot-accent: #2dd4bf;
+  --va-robot-accent-hi: #99f6e4;
+  --va-robot-accent-deep: #0284c7;
+  --va-robot-glow: rgba(45, 212, 191, 0.36);
+  --va-chat-a: #15803d;
+  --va-chat-b: #22c55e;
+  --va-chat-c: #10b981;
+  --va-chat-ink: #052e16;
+}
+:root[data-accent="yellow"] #valhan-assistant {
+  --va-robot-accent: #38bdf8;
+  --va-robot-accent-hi: #e0f2fe;
+  --va-robot-accent-deep: #0369a1;
+  --va-robot-glow: rgba(56, 189, 248, 0.36);
+  --va-chat-a: #d97706;
+  --va-chat-b: #eab308;
+  --va-chat-c: #f59e0b;
+  --va-chat-ink: #111115;
+}
+:root[data-accent="pink"] #valhan-assistant {
+  --va-robot-accent: #67e8f9;
+  --va-robot-accent-hi: #cffafe;
+  --va-robot-accent-deep: #0284c7;
+  --va-robot-glow: rgba(103, 232, 249, 0.38);
+  --va-chat-a: #be185d;
+  --va-chat-b: #ec4899;
+  --va-chat-c: #f472b6;
+  --va-chat-ink: #ffffff;
+}
+
+#valhan-assistant *,
+#valhan-assistant *::before,
+#valhan-assistant *::after {
+  box-sizing: border-box;
+}
+
+#valhan-assistant button,
+#valhan-assistant textarea {
+  font: inherit;
+}
+
+#valhan-assistant button {
+  cursor: pointer;
+}
+
+#valhan-assistant button:disabled {
+  cursor: not-allowed;
+}
+
+#valhan-assistant button:focus-visible,
+#valhan-assistant a:focus-visible,
+#valhan-assistant textarea:focus-visible {
+  outline: 2px solid var(--accent, #ef4444);
+  outline-offset: 2px;
+}
+
+/* ---------- Non-blocking Roaming Stage & Robot Actor ---------- */
+
+#valhan-assistant .va-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9985;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#valhan-assistant .va-actor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9988;
+  pointer-events: auto;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+#valhan-assistant .va-robot-btn {
+  position: relative;
+  width: 92px;
+  height: 114px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  transition: filter 180ms ease;
+}
+
+#valhan-assistant .va-robot-btn:hover {
+  filter: drop-shadow(0 8px 18px var(--va-robot-glow));
+}
+
+#valhan-assistant .va-actor.is-grabbed .va-robot-btn {
+  cursor: grabbing;
+  filter: drop-shadow(0 16px 26px var(--va-robot-glow));
+}
+
+#valhan-assistant .va-robot-status-dot {
+  position: absolute;
+  inset-inline-end: 10px;
+  inset-block-start: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--va-robot-accent);
+  border: 2px solid var(--bg, #0b0b0e);
+  box-shadow: 0 0 10px var(--va-robot-glow);
+  pointer-events: none;
+}
+
+#valhan-assistant[data-mock="false"][data-service="ready"] .va-robot-status-dot {
+  background: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
+}
+
+/* ---------- Character SVG Rig & Mood States ---------- */
+
+#valhan-assistant .va-char {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--va-tilt, 0deg));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+#valhan-assistant .va-robot-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(2, 6, 23, 0.42));
+}
+
+#valhan-assistant .va-char[data-facing="left"] .va-facing {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleX(-1);
+}
+
+/* Joint pivot origins */
+#valhan-assistant .va-head { transform-box: fill-box; transform-origin: 50% 85%; }
+#valhan-assistant .va-torso { transform-box: fill-box; transform-origin: 50% 50%; }
+#valhan-assistant .va-arm-left { transform-box: fill-box; transform-origin: 55% 15%; }
+#valhan-assistant .va-arm-right { transform-box: fill-box; transform-origin: 45% 15%; }
+#valhan-assistant .va-leg-left { transform-box: fill-box; transform-origin: 55% 10%; }
+#valhan-assistant .va-leg-right { transform-box: fill-box; transform-origin: 45% 10%; }
+#valhan-assistant .va-ground-shadow { transform-box: fill-box; transform-origin: center; }
+
+/* Face expression toggles (default hidden, shown by mood) */
+#valhan-assistant .va-eyes,
+#valhan-assistant .va-mouth,
+#valhan-assistant .va-prop {
+  display: none;
+}
+
+#valhan-assistant .va-char[data-mood="Idle"] .va-eyes-normal,
+#valhan-assistant .va-char[data-mood="Idle"] .va-mouth-smile,
+#valhan-assistant .va-char[data-mood="Greeting"] .va-eyes-normal,
+#valhan-assistant .va-char[data-mood="Greeting"] .va-mouth-grin,
+#valhan-assistant .va-char[data-mood="Happy"] .va-eyes-normal,
+#valhan-assistant .va-char[data-mood="Happy"] .va-mouth-grin,
+#valhan-assistant .va-char[data-mood="Talking"] .va-eyes-normal,
+#valhan-assistant .va-char[data-mood="Talking"] .va-mouth-talk,
+#valhan-assistant .va-char[data-mood="Surprised"] .va-eyes-wide,
+#valhan-assistant .va-char[data-mood="Surprised"] .va-mouth-o,
+#valhan-assistant .va-char[data-mood="Excited"] .va-eyes-wide,
+#valhan-assistant .va-char[data-mood="Excited"] .va-mouth-grin,
+#valhan-assistant .va-char[data-mood="Playful"] .va-eyes-wink,
+#valhan-assistant .va-char[data-mood="Playful"] .va-mouth-grin,
+#valhan-assistant .va-char[data-mood="Training"] .va-eyes-focused,
+#valhan-assistant .va-char[data-mood="Training"] .va-mouth-flat,
+#valhan-assistant .va-char[data-mood="Flying"] .va-eyes-wide,
+#valhan-assistant .va-char[data-mood="Flying"] .va-mouth-grin,
+#valhan-assistant .va-char[data-mood="Resting"] .va-eyes-sleep,
+#valhan-assistant .va-char[data-mood="Resting"] .va-mouth-flat,
+#valhan-assistant .va-char[data-mood="Thinking"] .va-eyes-think,
+#valhan-assistant .va-char[data-mood="Thinking"] .va-mouth-flat,
+#valhan-assistant .va-char[data-mood="Error"] .va-eyes-wide,
+#valhan-assistant .va-char[data-mood="Error"] .va-mouth-o {
+  display: inline;
+}
+
+/* Props by mood */
+#valhan-assistant .va-char[data-mood="Flying"] .va-prop-flames,
+#valhan-assistant .va-char[data-mood="Playful"] .va-prop-ball,
+#valhan-assistant .va-char[data-mood="Training"] .va-prop-dumbbell,
+#valhan-assistant .va-char[data-mood="Excited"] .va-prop-sparkles,
+#valhan-assistant .va-char[data-mood="Resting"] .va-prop-zzz {
+  display: inline;
+}
+
+/* Blink */
+#valhan-assistant .va-char.is-blinking .va-face {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.12);
+}
+
+/* Idle breathing */
+#valhan-assistant .va-char[data-mood="Idle"]:not(.is-moving) .va-rig {
+  animation: va-breathe 3.4s ease-in-out infinite;
+}
+
+/* Walking cycle */
+#valhan-assistant .va-char.is-moving:not([data-mood="Flying"]) .va-rig {
+  animation: va-walk-bob 420ms ease-in-out infinite;
+}
+#valhan-assistant .va-char.is-moving:not([data-mood="Flying"]) .va-leg-left {
+  animation: va-stride-a 420ms ease-in-out infinite;
+}
+#valhan-assistant .va-char.is-moving:not([data-mood="Flying"]) .va-leg-right {
+  animation: va-stride-b 420ms ease-in-out infinite;
+}
+#valhan-assistant .va-char.is-moving:not([data-mood="Flying"]) .va-arm-left {
+  animation: va-stride-b 420ms ease-in-out infinite;
+}
+#valhan-assistant .va-char.is-moving:not([data-mood="Flying"]) .va-arm-right {
+  animation: va-stride-a 420ms ease-in-out infinite;
+}
+
+/* Flying */
+#valhan-assistant .va-char[data-mood="Flying"] .va-rig {
+  animation: va-fly-hover 1.1s ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Flying"] .va-ground-shadow {
+  opacity: 0.35;
+  transform: scale(0.72);
+}
+#valhan-assistant .va-char[data-mood="Flying"] .va-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: va-flame-flicker 180ms ease-in-out infinite alternate;
+}
+
+/* Playful (Football) */
+#valhan-assistant .va-char[data-mood="Playful"] .va-prop-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: va-ball-bounce 620ms cubic-bezier(0.35, 0, 0.65, 1) infinite;
+}
+#valhan-assistant .va-char[data-mood="Playful"] .va-leg-right {
+  animation: va-kick 620ms ease-in-out infinite;
+}
+
+/* Training (Dumbbell curls) */
+#valhan-assistant .va-char[data-mood="Training"] .va-arm-right {
+  animation: va-dumbbell-curl 900ms ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Training"] .va-rig {
+  animation: va-breathe 1.8s ease-in-out infinite;
+}
+
+/* Excited & Happy */
+#valhan-assistant .va-char[data-mood="Excited"] .va-rig,
+#valhan-assistant .va-char[data-mood="Happy"] .va-rig {
+  animation: va-happy-hop 650ms ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Excited"] .va-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: va-sparkle 700ms ease-in-out infinite alternate;
+}
+
+/* Greeting (Hover Wave) */
+#valhan-assistant .va-char[data-mood="Greeting"] .va-rig {
+  animation: va-happy-hop 900ms ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Greeting"] .va-arm-right {
+  animation: va-greeting-wave 520ms ease-in-out infinite alternate;
+}
+#valhan-assistant .va-char[data-mood="Greeting"] .va-head {
+  animation: va-head-tilt 900ms ease-in-out infinite alternate;
+}
+
+/* Talking */
+#valhan-assistant .va-char[data-mood="Talking"] .va-mouth-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: va-talk 240ms ease-in-out infinite alternate;
+}
+#valhan-assistant .va-char[data-mood="Talking"] .va-arm-left {
+  animation: va-gesture 680ms ease-in-out infinite alternate;
+}
+
+/* Thinking */
+#valhan-assistant .va-char[data-mood="Thinking"] .va-head {
+  animation: va-head-tilt 1.8s ease-in-out infinite alternate;
+}
+#valhan-assistant .va-char[data-mood="Thinking"] .va-dot {
+  animation: va-dot-blink 1s ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Thinking"] .va-dot.d2 { animation-delay: 180ms; }
+#valhan-assistant .va-char[data-mood="Thinking"] .va-dot.d3 { animation-delay: 360ms; }
+
+/* Surprised */
+#valhan-assistant .va-char[data-mood="Surprised"] .va-arm-left,
+#valhan-assistant .va-char[data-mood="Surprised"] .va-arm-right {
+  transform: rotate(-16deg);
+}
+
+/* Resting */
+#valhan-assistant .va-char[data-mood="Resting"] .va-rig {
+  animation: va-rest-slouch 4s ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Resting"] .va-z {
+  animation: va-zzz-float 2.2s ease-in-out infinite;
+}
+#valhan-assistant .va-char[data-mood="Resting"] .va-z.z2 { animation-delay: 450ms; }
+#valhan-assistant .va-char[data-mood="Resting"] .va-z.z3 { animation-delay: 900ms; }
+
+/* Error */
+#valhan-assistant .va-char[data-mood="Error"] .va-robot-svg {
+  filter: drop-shadow(0 6px 14px rgba(244, 63, 94, 0.52));
+}
+
+/* Grabbed & Released states */
+#valhan-assistant .va-char.is-grabbed {
+  transform: scale(1.09) rotate(var(--va-tilt, 0deg));
+}
+#valhan-assistant .va-char.is-grabbed .va-leg-left {
+  animation: va-dangle-a 320ms ease-in-out infinite alternate;
+}
+#valhan-assistant .va-char.is-grabbed .va-leg-right {
+  animation: va-dangle-b 320ms ease-in-out infinite alternate;
+}
+#valhan-assistant .va-char.is-grabbed .va-ground-shadow {
+  opacity: 0.22;
+  transform: scale(0.65);
+}
+#valhan-assistant .va-actor.is-released .va-char {
+  animation: va-release-settle 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Contextual Guide Notification Bubble ---------- */
+
+#valhan-assistant .va-bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9989;
+  width: max-content;
+  max-width: 276px;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--va-blue) 45%, var(--va-border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--va-panel-bg) 96%, #0b1220);
+  color: var(--va-text);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36), 0 0 22px var(--va-blue-glow);
+  pointer-events: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 220ms ease;
+}
+
+#valhan-assistant .va-bubble[hidden] {
+  display: none;
+}
+
+#valhan-assistant .va-bubble.is-visible {
+  opacity: 1;
+}
+
+#valhan-assistant .va-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+#valhan-assistant .va-bubble-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 0.7rem var(--head, sans-serif);
+  letter-spacing: 1px;
+  color: var(--va-blue);
+}
+
+#valhan-assistant .va-bubble-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--va-blue);
+  box-shadow: 0 0 8px var(--va-blue);
+}
+
+#valhan-assistant .va-bubble-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-card2-bg);
+  color: var(--va-muted);
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+#valhan-assistant .va-bubble-close:hover {
+  color: var(--va-text);
+  border-color: var(--va-blue);
+}
+
+#valhan-assistant .va-bubble-text {
+  margin: 0 0 9px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--va-text);
+}
+
+#valhan-assistant .va-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#valhan-assistant .va-bubble-cta,
+#valhan-assistant .va-bubble-ask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+#valhan-assistant .va-bubble-cta {
+  border: 1px solid color-mix(in srgb, var(--va-blue) 60%, transparent);
+  background: linear-gradient(125deg, var(--va-chat-a), var(--va-chat-b), var(--va-chat-c));
+  background-size: 200% 200%;
+  animation: va-gradient-shift 8s ease infinite;
+  color: var(--va-chat-ink);
+}
+
+#valhan-assistant .va-bubble-cta:hover {
+  filter: brightness(1.08);
+}
+
+#valhan-assistant .va-bubble-ask {
+  border: 1px solid var(--va-border);
+  background: var(--va-card-bg);
+  color: var(--va-text);
+}
+
+#valhan-assistant .va-bubble-ask:hover {
+  border-color: var(--va-blue);
+  color: var(--va-blue);
+}
+
+/* ---------- Redesigned Chat Drawer Panel ---------- */
+
+#valhan-assistant .va-panel {
+  position: fixed;
+  z-index: 9992;
+  inset-inline-end: 18px;
+  inset-block-end: 18px;
+  width: min(410px, calc(100vw - 24px));
+  height: min(630px, calc(100dvh - 36px));
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--va-blue) 38%, var(--va-border));
+  border-radius: 22px;
+  background: var(--va-panel-bg);
+  box-shadow: 0 26px 76px rgba(0, 0, 0, 0.55), 0 0 34px var(--va-blue-glow);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle continuously animated gradient top accent hairline */
+#valhan-assistant .va-panel::before {
+  content: "";
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--va-chat-a), var(--va-chat-b), var(--va-robot-accent), var(--va-chat-c), var(--va-chat-a));
+  background-size: 240% 100%;
+  animation: va-gradient-shift 9s linear infinite;
+}
+
+#valhan-assistant .va-panel[hidden] {
+  display: none;
+}
+
+#valhan-assistant .va-panel.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+#valhan-assistant .va-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--va-border);
+  background:
+    radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--va-chat-b) 18%, transparent), transparent 62%),
+    linear-gradient(125deg, var(--va-panel-bg), color-mix(in srgb, var(--va-card-bg) 88%, var(--va-chat-a) 12%), var(--va-card-bg));
+  background-size: 100% 100%, 200% 200%;
+  animation: va-gradient-shift 12s ease infinite;
+}
+
+#valhan-assistant .va-avatar {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--va-robot-accent) 58%, var(--va-border));
+  border-radius: 14px;
+  background: radial-gradient(circle at 35% 25%, #1e293b, #090d16);
+  box-shadow: inset 0 0 14px var(--va-robot-glow);
+  overflow: hidden;
+}
+
+#valhan-assistant .va-char-compact {
+  width: 40px;
+  height: 40px;
+}
+
+#valhan-assistant .va-avatar-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#valhan-assistant .va-heading {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+#valhan-assistant .va-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#valhan-assistant .va-title {
+  margin: 0;
+  font: 800 1.05rem/1.1 var(--head, sans-serif);
+  letter-spacing: 1.2px;
+  color: var(--va-text);
+}
+
+#valhan-assistant .va-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--va-blue);
+  box-shadow: 0 0 9px var(--va-blue);
+}
+
+#valhan-assistant[data-mock="false"][data-service="ready"] .va-live-dot {
+  background: #4ade80;
+  box-shadow: 0 0 9px #4ade80;
+}
+
+#valhan-assistant .va-subtitle {
+  color: var(--va-muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#valhan-assistant .va-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+#valhan-assistant .va-backend {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--va-blue) 45%, var(--va-border));
+  border-radius: 999px;
+  background: var(--va-blue-soft);
+  color: var(--va-blue);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+#valhan-assistant[data-mock="true"] .va-backend {
+  color: var(--va-muted);
+  border-color: var(--va-border);
+  background: var(--va-card2-bg);
+}
+
+#valhan-assistant .va-clear {
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--va-border);
+  border-radius: 10px;
+  background: var(--va-card-bg);
+  color: var(--va-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+#valhan-assistant .va-clear:hover:not(:disabled) {
+  color: var(--va-text);
+  border-color: var(--va-blue);
+}
+
+#valhan-assistant .va-clear:disabled {
+  opacity: 0.45;
+}
+
+#valhan-assistant .va-close {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--va-border);
+  border-radius: 11px;
+  background: var(--va-card2-bg);
+  color: var(--va-text);
+  font-size: 1.3rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+#valhan-assistant .va-close:hover {
+  border-color: var(--accent, #ef4444);
+  color: var(--accent-hover, #f87171);
+}
+
+/* Toolbar: Mode pills + Companion activity buttons */
+#valhan-assistant .va-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--va-border);
+  background: var(--va-card-bg);
+}
+
+#valhan-assistant .va-mode-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 3px;
+  border: 1px solid var(--va-border);
+  border-radius: 11px;
+  background: var(--va-panel-bg);
+}
+
+#valhan-assistant .va-mode-pill {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--va-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+#valhan-assistant .va-mode-pill.is-active {
+  background: linear-gradient(125deg, var(--va-chat-a), var(--va-chat-b), var(--va-chat-c));
+  background-size: 200% 200%;
+  animation: va-gradient-shift 8s ease infinite;
+  color: var(--va-chat-ink);
+}
+
+#valhan-assistant .va-companion-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#valhan-assistant .va-companion-bar::-webkit-scrollbar {
+  display: none;
+}
+
+#valhan-assistant .va-comp-btn {
+  flex: none;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--va-border);
+  border-radius: 999px;
+  background: var(--va-panel-bg);
+  color: var(--va-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+#valhan-assistant .va-comp-btn:hover {
+  border-color: var(--va-blue);
+  color: var(--va-blue);
+  background: var(--va-blue-soft);
+}
+
+#valhan-assistant .va-comp-btn.is-active,
+#valhan-assistant .va-comp-btn[aria-pressed="true"] {
+  border-color: var(--va-blue-deep);
+  background: var(--va-blue-soft);
+  color: var(--va-blue);
+  font-weight: 700;
+}
+
+#valhan-assistant .va-state {
+  flex: none;
+  min-height: 28px;
+  padding: 5px 13px;
+  color: var(--va-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  border-bottom: 1px solid var(--va-border);
+  background: color-mix(in srgb, var(--va-panel-bg) 90%, var(--va-blue-soft));
+}
+
+/* Chat Messages */
+#valhan-assistant .va-chat {
+  flex: 1;
+  min-height: 110px;
+  overflow-y: auto;
+  padding: 13px 13px 6px;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#valhan-assistant .va-message {
+  width: fit-content;
+  max-width: 88%;
+  padding: 10px 13px;
+  border: 1px solid var(--va-border);
+  border-radius: 15px;
+  background: var(--va-card-bg);
+  font-size: 0.87rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+#valhan-assistant .va-assistant {
+  border-inline-start: 3px solid var(--va-blue);
+  border-start-start-radius: 6px;
+}
+
+#valhan-assistant .va-user {
+  margin-inline-start: auto;
+  border-color: color-mix(in srgb, var(--accent, #ef4444) 48%, var(--va-border));
+  background: var(--accent-soft, rgba(239, 68, 68, 0.14));
+  border-start-end-radius: 6px;
+}
+
+#valhan-assistant .va-message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+#valhan-assistant .va-thinking {
+  color: var(--va-blue);
+  letter-spacing: 4px;
+  animation: va-pulse 1s infinite alternate;
+}
+
+#valhan-assistant .va-local-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--va-card2-bg);
+  color: var(--va-muted);
+  font-size: 0.67rem;
+  font-weight: 600;
+}
+
+#valhan-assistant .va-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#valhan-assistant .va-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--va-blue) 45%, var(--va-border));
+  border-radius: 9px;
+  background: var(--va-blue-soft);
+  color: var(--va-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#valhan-assistant .va-action:hover {
+  background: color-mix(in srgb, var(--va-blue) 22%, transparent);
+}
+
+#valhan-assistant .va-feedback {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#valhan-assistant .va-feedback button {
+  width: 34px;
+  height: 30px;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-panel-bg);
+}
+
+#valhan-assistant .va-feedback button.selected {
+  border-color: var(--va-blue);
+  background: var(--va-blue-soft);
+}
+
+#valhan-assistant .va-feedback button:disabled:not(.selected) {
+  opacity: 0.42;
+}
+
+/* Quick suggestions */
+#valhan-assistant .va-quick {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px 9px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+#valhan-assistant .va-quick button {
+  flex: none;
+  max-width: 210px;
+  padding: 6px 11px;
+  border: 1px solid var(--va-border);
+  border-radius: 999px;
+  background: var(--va-card-bg);
+  color: var(--va-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#valhan-assistant .va-quick button:hover {
+  color: var(--va-text);
+  border-color: var(--va-blue);
+}
+
+/* Form composer */
+#valhan-assistant .va-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 7px;
+  border-top: 1px solid var(--va-border);
+  background: var(--va-panel-bg);
+}
+
+#valhan-assistant .va-form textarea {
+  flex: 1;
+  resize: none;
+  min-height: 42px;
+  max-height: 96px;
+  padding: 9px 12px;
+  border: 1px solid var(--va-border);
+  border-radius: 13px;
+  background: var(--va-card-bg);
+  color: var(--va-text);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+#valhan-assistant .va-form textarea:focus {
+  border-color: var(--va-blue);
+  box-shadow: 0 0 0 3px var(--va-blue-soft);
+  outline: none;
+}
+
+#valhan-assistant .va-send-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(125deg, var(--va-chat-a), var(--va-chat-b), var(--va-chat-c));
+  background-size: 200% 200%;
+  animation: va-gradient-shift 8s ease infinite;
+  color: var(--va-chat-ink);
+  font-weight: 800;
+  box-shadow: 0 6px 18px var(--va-blue-glow);
+}
+
+#valhan-assistant .va-send-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+#valhan-assistant[dir="rtl"] .va-send-btn svg {
+  transform: scaleX(-1);
+}
+
+#valhan-assistant .va-send-btn:disabled {
+  opacity: 0.52;
+}
+
+#valhan-assistant .va-disclaimer {
+  margin: 0;
+  padding: 0 12px 8px;
+  background: var(--va-panel-bg);
+  color: var(--va-muted);
+  font-size: 0.66rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+#valhan-assistant .va-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Light Theme Adjustments */
+:root[data-theme="light"] #valhan-assistant .va-panel,
+body.light #valhan-assistant .va-panel {
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] #valhan-assistant .va-bubble,
+body.light #valhan-assistant .va-bubble {
+  background: #ffffff;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] #valhan-assistant .va-backend,
+:root[data-theme="light"] #valhan-assistant .va-action {
+  color: var(--accent-hover, #0369a1);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes va-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes va-pulse { to { opacity: 0.4; } }
+@keyframes va-breathe { 50% { transform: translateY(-2.5px) scaleY(1.012); } }
+@keyframes va-walk-bob { 50% { transform: translateY(-3px); } }
+@keyframes va-stride-a {
+  0%, 100% { transform: rotate(-13deg); }
+  50% { transform: rotate(13deg); }
+}
+@keyframes va-stride-b {
+  0%, 100% { transform: rotate(13deg); }
+  50% { transform: rotate(-13deg); }
+}
+@keyframes va-fly-hover {
+  0%, 100% { transform: translateY(-4px) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes va-flame-flicker {
+  from { transform: scaleY(0.82) scaleX(0.92); opacity: 0.85; }
+  to { transform: scaleY(1.25) scaleX(1.08); opacity: 1; }
+}
+@keyframes va-ball-bounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-22px) rotate(130deg); }
+  70% { transform: translateY(-12px) rotate(220deg); }
+}
+@keyframes va-kick {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-22deg); }
+  55% { transform: rotate(10deg); }
+}
+@keyframes va-dumbbell-curl {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-58deg); }
+}
+@keyframes va-greeting-wave {
+  0% { transform: rotate(-108deg); }
+  100% { transform: rotate(-142deg); }
+}
+@keyframes va-happy-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-7px) scale(1.02); }
+}
+@keyframes va-sparkle {
+  from { transform: scale(0.75) rotate(0deg); opacity: 0.6; }
+  to { transform: scale(1.22) rotate(25deg); opacity: 1; }
+}
+@keyframes va-talk {
+  from { transform: scaleY(0.55); }
+  to { transform: scaleY(1.25); }
+}
+@keyframes va-gesture {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes va-head-tilt {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg); }
+}
+@keyframes va-dot-blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes va-rest-slouch {
+  0%, 100% { transform: translateY(4px) scaleY(0.96); }
+  50% { transform: translateY(6px) scaleY(0.94); }
+}
+@keyframes va-zzz-float {
+  0% { transform: translateY(4px); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+@keyframes va-dangle-a {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(10deg); }
+}
+@keyframes va-dangle-b {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(-14deg); }
+}
+@keyframes va-release-settle {
+  0% { transform: scale(1.12, 0.9); }
+  55% { transform: scale(0.95, 1.06); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ---------- Responsive Mobile & Short Viewports ---------- */
+@media (max-width: 520px) {
+  #valhan-assistant .va-robot-btn {
+    width: 74px;
+    height: 92px;
+  }
+  #valhan-assistant .va-panel {
+    inset-inline: 8px;
+    inset-block-end: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: min(640px, calc(100dvh - 20px - env(safe-area-inset-top)));
+    min-height: min(360px, calc(100dvh - 28px));
+    border-radius: 18px;
+  }
+  #valhan-assistant .va-form {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 540px) {
+  #valhan-assistant .va-panel {
+    inset-block-end: 8px;
+    height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+  #valhan-assistant .va-header { padding: 8px 11px; }
+  #valhan-assistant .va-toolbar { padding: 6px 10px; }
+  #valhan-assistant .va-companion-bar { display: none; }
+  #valhan-assistant .va-quick { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #valhan-assistant *,
+  #valhan-assistant *::before,
+  #valhan-assistant *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

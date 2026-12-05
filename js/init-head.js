@@ -42,8 +42,10 @@
 
   // Common bootstrap integration: deferred content scripts complete before DOMContentLoaded.
   document.addEventListener('DOMContentLoaded', () => {
-    window.VALHAN_ASSISTANT_API =
-      'https://valhan-ai-assistant.simonot82.workers.dev/api/assistant';
+    if (!window.VALHAN_ASSISTANT_API && window.location.hostname.endsWith('.github.io')) {
+      window.VALHAN_ASSISTANT_API =
+        'https://valhan-ai-assistant.simonot82.workers.dev/api/assistant';
+    }
     if (document.querySelector('[data-valhan-assistant-loader]')) return;
     const siteRoot = (document.body?.dataset.root || '.').replace(/\/+$/, '');
     const loader = document.createElement('script');
