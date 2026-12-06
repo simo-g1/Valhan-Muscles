@@ -55,6 +55,7 @@
         academy: `${root}/pages/academy.html`,
         glossary: `${root}/pages/academy.html#glossary-section`,
         nutrition: `${root}/pages/nutrition.html`,
+        equations: `${root}/pages/calorie-equations.html`,
         dashboard: `${root}/pages/dashboard.html`,
         updates: `${root}/pages/updates.html`,
         help: `${root}/pages/help.html`,
@@ -169,8 +170,28 @@
           href: r.glossary
         },
         {
+          id: 'nutrition-equations',
+          pages: ['nutrition'],
+          mood: 'Thinking',
+          ar: 'تقدر تختار بين 3 معادلات لحساب السعرات! تحب تعرف الفرق بينهم؟',
+          en: 'You can switch between 3 calorie equations! Want to see how they compare?',
+          ctaAr: 'فهم المعادلات',
+          ctaEn: 'Compare Equations',
+          href: r.equations
+        },
+        {
+          id: 'equations-back-to-calc',
+          pages: ['calorie-equations'],
+          mood: 'Happy',
+          ar: 'فهمت المعادلات؟ جرّبها مباشرة في حاسبة السعرات الآن.',
+          en: 'Ready to try the equations live in the Calorie Calculator?',
+          ctaAr: 'افتح الحاسبة',
+          ctaEn: 'Open Calculator',
+          href: `${r.nutrition}#energy-calculator`
+        },
+        {
           id: 'nutrition-calc',
-          pages: ['nutrition', 'dashboard'],
+          pages: ['dashboard'],
           mood: 'Happy',
           ar: 'تقدر تحسب سعراتك التقديرية وتتابع جلساتك من هنا بسهولة.',
           en: 'Estimate your daily energy needs and track progress cleanly.',

@@ -201,7 +201,7 @@
       {
         type: 'group',
         id: 'academy',
-        pages: ['academy', 'article', 'updates', 'help'],
+        pages: ['academy', 'article', 'calorie-equations', 'updates', 'help'],
         ar: 'الأكاديمية',
         en: 'Academy',
         items: [
@@ -222,6 +222,15 @@
             en: 'Fitness Glossary',
             descAr: 'شرح مبسط لأهم المصطلحات الرياضية',
             descEn: 'Clear definitions of fitness terms'
+          },
+          {
+            page: 'calorie-equations',
+            href: urlFor('calorie-equations.html'),
+            icon: 'fa-calculator',
+            ar: 'فهم معادلات السعرات',
+            en: 'Calorie Equations',
+            descAr: 'مقارنة Mifflin-St Jeor وHarris-Benedict وKatch-McArdle',
+            descEn: 'Compare Mifflin-St Jeor, Harris-Benedict & Katch-McArdle'
           },
           {
             page: 'updates',

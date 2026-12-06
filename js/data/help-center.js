@@ -115,16 +115,16 @@
         icon: 'fa-apple-whole',
         videoUrl: '',
         title: {
-          ar: 'استخدام حاسبة السعرات والتثقيف الغذائي (14+)',
-          en: 'Calories & Nutrition Education Guide (14+)'
+          ar: 'استخدام حاسبة السعرات والمعادلات الثلاث (14+)',
+          en: 'Calories Calculator & 3 BMR Equations Guide (14+)'
         },
         desc: {
-          ar: 'احسب معدل الأيض الأساسي والطاقة التقديرية (BMR/TDEE) بأمان مع توجيه مخصص للفئة العمرية 14–17 سنة.',
-          en: 'Estimate educational BMR and TDEE needs with growth-aware guardrails for ages 14–17 and balanced macro notes.'
+          ar: 'احسب BMR وTDEE عبر معادلات Mifflin–St Jeor وHarris–Benedict المُحدّثة وKatch–McArdle مع دليل مقارنة المعادلات وتوجيه آمن لأعمار 14–17 سنة.',
+          en: 'Estimate educational BMR and TDEE using Mifflin–St Jeor, Revised Harris–Benedict, or Katch–McArdle with a full comparison guide and 14–17 guardrails.'
         },
         steps: {
-          ar: ['أدخل العمر (14+) والطول والوزن ومستوى النشاط', 'اقرأ الإرشادات التعليمية بجانب النتائج التقديرية'],
-          en: ['Enter age (14+), height, weight, and activity level', 'Review the educational nutrition notes alongside estimates']
+          ar: ['اختر المعادلة المناسبة وأدخل العمر (14+) والبيانات ونشاطك', 'راجع صفحة «فهم معادلات السعرات» لمقارنة الصيغ الثلاث بالتفصيل'],
+          en: ['Pick an equation, enter age (14+), body metrics, and activity level', 'Explore the Calorie Equations guide page to compare all three formulas']
         },
         href: './pages/nutrition.html',
         cta: { ar: 'التغذية والسعرات', en: 'Open Nutrition' }
@@ -213,6 +213,45 @@
         }
       },
       {
+        id: 'faq-general-platform',
+        featured: false,
+        category: 'general',
+        q: {
+          ar: 'ما الذي توفره منصة VALHAN MUSCLES وهل تحتاج إلى تسجيل دخول؟',
+          en: 'What tools does VALHAN MUSCLES include and does it require an account?'
+        },
+        a: {
+          ar: 'توفر المنصة 7 خطط تدريبية جاهزة، ومنشئ خطط مخصصة مع تصدير PDF، ومكتبة تمارين مع أدوات المقارنة والبدائل ومستكشف المعدات، وخريطة تشريح تفاعلية لـ 21 منطقة عضلية، وأكاديمية تضم 17 مقالًا تعليميًا وقاموس اللياقة، ولوحة تدريب مع نسخ احتياطي JSON/CSV، وحاسبة سعرات بثلاث معادلات، ومساعد VALHAN AI، وصفحة باقات التدريب أونلاين. جميع الأدوات مجانية ومتاحة فورًا دون تسجيل حساب.',
+          en: 'VALHAN MUSCLES provides 7 ready-made splits, a custom Workout Builder with PDF export, an Exercise Library with Comparison, Alternatives, and Equipment Explorer tools, a 21-region interactive Muscle Anatomy map, a 17-article Academy with Fitness Glossary, a Training Dashboard with JSON/CSV backups, a 3-equation Calorie Calculator, VALHAN AI, and online coaching pages. Everything is open to use immediately with no sign-up required.'
+        }
+      },
+      {
+        id: 'faq-builder-customize',
+        featured: false,
+        category: 'training',
+        q: {
+          ar: 'هل يمكنني تعديل خطة تدريب جاهزة بدلاً من البدء من الصفر؟',
+          en: 'Can I customize a ready-made workout plan instead of starting from scratch?'
+        },
+        a: {
+          ar: 'نعم. يمكنك استعراض الجداول السبعة في صفحة «خطط التدريب»، وعند فتح تفاصيل أي خطة اضغط «أنشئ خطتك من هذه الخطة» ليتم نقلها تلقائيًا إلى منشئ الخطط حيث يمكنك إعادة تسمية الأيام، إضافة أو حذف التمارين، وتعديل المجموعات والتكرارات والراحة بحرية.',
+          en: 'Yes. Browse the 7 splits on the Workout Plans page, open any plan schedule, and click "Create your plan from this one" to load it into Workout Builder where you can rename days, reorder or swap exercises, and adjust sets, reps, and rest intervals.'
+        }
+      },
+      {
+        id: 'faq-backup-import',
+        featured: false,
+        category: 'data',
+        q: {
+          ar: 'كيف أحفظ نسخة احتياطية من بياناتي وأستعيدها لاحقًا؟',
+          en: 'How do I back up my saved workouts, favorites, and training logs and restore them?'
+        },
+        a: {
+          ar: 'افتح «لوحة التدريب» وانتقل إلى لوحة «النسخ الاحتياطي وتصدير البيانات». اضغط «تصدير JSON» لتنزيل ملف يشمل خططك وسجل جلساتك ومحفوظاتك وإعداداتك، أو «تصدير CSV» لجدول الجلسات. عند الاستيراد من ملف JSON، يقوم النظام بدمج البيانات المحفوظة بأمان دون الحاجة لحساب سحابي.',
+          en: 'Open the Training Dashboard and scroll to the Backup & Export panel. Use "Export JSON" to download a bundle of your custom plans, session logs, bookmarks, notes, and settings, or "Export CSV" for session history. Importing a JSON backup merges saved records safely into your browser storage.'
+        }
+      },
+      {
         id: 'faq-nutrition-age',
         featured: false,
         category: 'nutrition',
@@ -221,8 +260,34 @@
           en: 'Why does the Calories & Nutrition calculator start at age 14+?'
         },
         a: {
-          ar: 'تعتمد الحاسبة على معادلة Mifflin-St Jeor لأغراض التثقيف الغذائي العام، وقد صُممت لتبدأ من عمر 14+ مع وضع توجيهي آمن للفئة العمرية 14–17 سنة يراعي مرحلة النمو. النتائج تقديرية تعليمية ولا تُعد تشخيصًا أو خطة طبية.',
-          en: 'The calculator uses the Mifflin-St Jeor equation for general educational energy estimates starting at age 14+, including growth-safe guidance for ages 14–17. All outputs are educational estimates and not medical advice.'
+          ar: 'صُممت الحاسبة لأغراض التثقيف الغذائي العام بدءًا من عمر 14+، وتُفعّل تلقائيًا «وضع النمو التثقيفي» للفئة العمرية 14–17 سنة لعرض أرقام مرجعية لطاقة التوازن والنمو فقط دون تقديم أي أهداف لعجز السعرات أو إنقاص الوزن. جميع النتائج تقديرية وليست وصفة طبية.',
+          en: 'The calculator starts at age 14+ for general nutrition education and automatically uses a growth-safe educational mode for ages 14–17, displaying reference maintenance energy only with zero calorie-deficit or weight-loss targets. Outputs remain educational estimates, not medical advice.'
+        }
+      },
+      {
+        id: 'faq-bmr-vs-tdee',
+        featured: false,
+        category: 'nutrition',
+        q: {
+          ar: 'ما الفرق بين BMR و TDEE وكيف أختار معامل النشاط؟',
+          en: 'What is the difference between BMR and TDEE, and how do I pick an activity factor?'
+        },
+        a: {
+          ar: 'يمثل BMR (معدل الأيض الأساسي) الطاقة التقديرية التي يحتاجها جسمك في حالة الراحة التامة، بينما يضرب TDEE (إجمالي الإنفاق اليومي) قيمة BMR في معامل النشاط (من 1.2 للحركة المحدودة حتى 1.9 للمجهود البدني المكثف يوميًا) ليعكس حركتك وتمارينك خلال اليوم.',
+          en: 'BMR (Basal Metabolic Rate) estimates resting energy needed for vital body functions, whereas TDEE multiplies BMR by an activity factor (from 1.2 for minimal daily movement up to 1.9 for intense daily physical effort) to estimate total daily expenditure.'
+        }
+      },
+      {
+        id: 'faq-three-equations',
+        featured: false,
+        category: 'nutrition',
+        q: {
+          ar: 'ما الفرق بين معادلات Mifflin–St Jeor وHarris–Benedict المُحدّثة وKatch–McArdle؟',
+          en: 'How do Mifflin–St Jeor, Revised Harris–Benedict, and Katch–McArdle differ?'
+        },
+        a: {
+          ar: 'تُعد Mifflin–St Jeor الخيار الافتراضي والموصى به لمعظم المستخدمين لأنها متوازنة ولا تتطلب قياس نسبة الدهون. تتيح Harris–Benedict المُحدّثة (1984) مقارنة النتيجة مع الصيغة الكلاسيكية المعدلة. أما Katch–McArdle فتحسب BMR عبر الكتلة الخالية من الدهون (LBM) لذا تطلب إدخال نسبة الدهون % (3–70%) ولا تفترض قيمة عشوائية إذا تُركت فارغة. يمكنك مقارنة الثلاث معادلات بالتفصيل في صفحة «فهم معادلات السعرات».',
+          en: 'Mifflin–St Jeor is the recommended default baseline for most people because it requires no body-fat measurement. Revised Harris–Benedict (1984) lets you compare against the classic updated coefficients. Katch–McArdle estimates BMR from Lean Body Mass (LBM), so it enables a required Body Fat % field (3%–70%) and never invents a value if left blank. See the full comparison on the Calorie Equations page.'
         }
       },
       {
@@ -234,8 +299,34 @@
           en: 'What is the difference between Local mode and AI MODE in VALHAN AI?'
         },
         a: {
-          ar: 'يعمل «الوضع المحلي» مباشرة داخل المتصفح بالاعتماد على بيانات التمارين والمقالات وصفحات الموقع المتاحة دون اتصال خارجي. أما «AI MODE» فيتصل بنقطة الخادم (/api/assistant) لتوليد إجابات ذكية مقيّدة بحقائق الموقع كلما كان الخادم مهيأً.',
-          en: 'Local mode answers directly inside the browser using verified local exercises, articles, and site routes without external calls. AI MODE connects to the configured server endpoint (/api/assistant) for grounded AI responses whenever available.'
+          ar: 'يعمل «الوضع المحلي» مباشرة داخل المتصفح بالاعتماد على قاعدة معرفة المنصة الشاملة (التمارين، المقالات، الخطط، المصطلحات، الحاسبة، الصفحات) دون اتصال خارجي. أما «AI MODE» فيتصل بنقطة الخادم (/api/assistant) لتوليد إجابات ذكية مقيّدة بحقائق الموقع كلما كان الخادم مهيأً.',
+          en: 'Local mode runs directly in your browser using verified platform datasets (exercises, articles, plans, glossary terms, equations, coaching details, and routes) with no external call. AI MODE connects to the configured server endpoint (/api/assistant) for grounded conversational responses.'
+        }
+      },
+      {
+        id: 'faq-ai-navigation',
+        featured: false,
+        category: 'ai',
+        q: {
+          ar: 'كيف يساعدني VALHAN AI في الوصول السريع لأدوات الموقع؟',
+          en: 'How does VALHAN AI help me navigate straight to tools, exercises, or settings?'
+        },
+        a: {
+          ar: 'يقرأ المساعد فهرس المنصة الكامل ويرفق مع إجاباته أزرار انتقال مباشرة للوجهة المناسبة — مثل تمرين معين في المكتبة، أو أداة المقارنة والبدائل، أو عضلة محددة في خريطة التشريح، أو صفحة معادلات السعرات، أو الإعدادات والمحفوظات — كما تتحدث الأسئلة المقترحة تلقائيًا حسب سؤالك.',
+          en: 'The assistant searches across the verified site index and attaches direct deep-link buttons right under replies — jumping straight to specific exercises, Compare/Alternatives tools, Anatomy muscles, Calorie Equations, Help FAQs, or opening Settings and Saved Hub — while updating quick suggestions dynamically.'
+        }
+      },
+      {
+        id: 'faq-ai-fallback',
+        featured: false,
+        category: 'ai',
+        q: {
+          ar: 'لماذا قد يعود وضع AI MODE إلى الوضع المحلي أحيانًا؟',
+          en: 'Why might AI MODE temporarily fall back to Local mode?'
+        },
+        a: {
+          ar: 'إذا لم يكن الخادم متصلًا بالإنترنت، أو كان مفتاح خدمة AI غير مهيأ على الخادم، أو تم بلوغ حد الطلبات المؤقت، يتحول المساعد تلقائيًا وبأمان إلى الوضع المحلي لتستمر الإجابة الفورية بالاعتماد على بيانات الموقع الموثقة.',
+          en: 'If the network is offline, the server AI endpoint is not configured, or a temporary rate limit is reached, VALHAN AI automatically falls back to Local mode so you still receive immediate grounded answers.'
         }
       },
       {
@@ -249,6 +340,19 @@
         a: {
           ar: 'مرّر المؤشر فوق الروبوت على سطح المكتب ليحيّيك، أو اسحبه لأي موضع آمن داخل الشاشة، أو اضغط عليه لفتح المحادثة. داخل الشريط العلوي للمساعد ستجد أزرار: تجول، طيران، لعب، تمرين، وراحة/إيقاظ.',
           en: 'Hover over the robot on desktop for a quick greeting, drag and move it safely anywhere in the viewport, or click it to open chat. Inside the assistant toolbar you can trigger Roam, Fly, Play, Train, and Rest/Wake.'
+        }
+      },
+      {
+        id: 'faq-coaching-packages',
+        featured: false,
+        category: 'coaching',
+        q: {
+          ar: 'ما هي باقات التدريب أونلاين المتاحة وكيف أتواصل مع المدرب أو المطور؟',
+          en: 'What online coaching packages exist and how do I contact the Coach or Developer?'
+        },
+        a: {
+          ar: 'تضم صفحة المدرب محمد حاتم 4 باقات تدريب أونلاين (شهر بـ 150 جنيه، 3 شهور بـ 250 جنيه، 6 شهور بـ 450 جنيه، وسنة بـ 800 جنيه)، وتشمل جدول تمرين وتغذية مخصصين ومتابعات أسبوعية ومكالمات هاتفية وتصحيح الأداء (دون مكالمات فيديو للبوزينج). التواصل مباشرة عبر واتساب (01044967064) أو إنستغرام (@_mohameddhatem1)، وللتواصل التقني مع المطور Simo افتح صفحة المطور.',
+          en: 'Coach Mohamed Hatem’s page lists 4 online coaching packages (1 Month: 150 EGP, 3 Months: 250 EGP, 6 Months: 450 EGP, 1 Year: 800 EGP) including custom training & nutrition plans, weekly follow-ups, form review, and phone calls (video calls excluded). Contact him via WhatsApp (01044967064) or Instagram (@_mohameddhatem1), and reach front-end developer Simo via his Developer portfolio page.'
         }
       },
       {

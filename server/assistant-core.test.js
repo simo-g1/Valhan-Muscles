@@ -69,6 +69,11 @@ test('parseAssistantOutput filters action allowlist, deduplicates, and caps repl
   const fenced = '```json\n{"reply":"OK","actions":["plans","unknown"]}\n```';
   assert.deepEqual(parseAssistantOutput(fenced), { reply: 'OK', actions: ['plans'] });
   assert.deepEqual(parseAssistantOutput('{"reply":"Check help","actions":["updates","help"]}'), { reply: 'Check help', actions: ['updates', 'help'] });
+  assert.deepEqual(
+    parseAssistantOutput('{"reply":"Guides","actions":["equations","coach","developer","//evil.test"]}'),
+    { reply: 'Guides', actions: ['equations', 'coach', 'developer'] }
+  );
+  assert.deepEqual(parseAssistantOutput('{"reply":"Team","actions":["team"]}'), { reply: 'Team', actions: ['team'] });
   assert.equal(parseAssistantOutput('not json'), null);
   assert.equal(parseAssistantOutput('{"reply":"  ","actions":[]}'), null);
 });

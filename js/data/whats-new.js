@@ -3,6 +3,60 @@
 
   window.ValhanWhatsNew = [
     {
+      id: 'v3-ai-platform-intelligence',
+      category: 'features',
+      date: '2026-12-05',
+      title: {
+        ar: 'توسيع ذكاء VALHAN AI والربط المباشر بجميع أقسام المنصة',
+        en: 'VALHAN AI Platform-Wide Intelligence & Deep Navigation'
+      },
+      desc: {
+        ar: 'فهرسة شاملة للتمارين، خريطة التشريح، الخطط، الأكاديمية والقاموس، معادلات السعرات، مركز المساعدة، وباقات المدرب مع روابط انتقال مباشرة وأسئلة مقترحة متجددة حسب الصفحة والموضوع.',
+        en: 'Full-platform discovery across exercises, muscle anatomy, splits, Academy & glossary, calorie equations, Help Center FAQs, and coaching packages—with verified deep links and dynamic quick prompts.'
+      },
+      action: {
+        type: 'assistant',
+        labelAr: 'تحدّث مع VALHAN AI',
+        labelEn: 'Chat with VALHAN AI'
+      }
+    },
+    {
+      id: 'v3-calorie-equations-upgrade',
+      category: 'tools',
+      date: '2026-12-05',
+      title: {
+        ar: 'ترقية حاسبة السعرات لثلاث معادلات + صفحة فهم معادلات السعرات',
+        en: '3-Equation Calorie Calculator & Calorie Equations Guide Page'
+      },
+      desc: {
+        ar: 'دعم Mifflin–St Jeor (الافتراضية) وHarris–Benedict المُحدّثة (1984) وKatch–McArdle (بحقل نسبة الدهون %)، مع صفحة جديدة مقارنة ومشروحة بالعربية والإنجليزية وحفظ آمن لعمر 14–17.',
+        en: 'Added Mifflin–St Jeor (default), Revised Harris–Benedict (1984), and Katch–McArdle (conditional Body Fat %), plus a dedicated Equations Guide page while preserving 14+ gating and 14–17 growth-safe mode.'
+      },
+      action: {
+        href: './pages/calorie-equations.html',
+        labelAr: 'استكشف معادلات السعرات',
+        labelEn: 'Explore Calorie Equations'
+      }
+    },
+    {
+      id: 'v3-help-search-deeplinks',
+      category: 'improvements',
+      date: '2026-12-05',
+      title: {
+        ar: 'توسيع الأسئلة الشائعة والبحث الفوري وروابط الفتح المباشر',
+        en: 'Expanded Searchable FAQs & Direct Feature Deep Links'
+      },
+      desc: {
+        ar: 'توسيع مركز المساعدة إلى 16 سؤالًا شائعًا مع شريط بحث فوري بالعربية والإنجليزية وروابط فتح مباشر للأسئلة ومصطلحات القاموس وخطط التدريب.',
+        en: 'Expanded Help Center to 16 bilingual searchable FAQs covering backups, Builder PDF, equations, VALHAN AI, and coaching, plus direct ?faq=, ?term=, and ?plan= deep links.'
+      },
+      action: {
+        href: './pages/help.html#faq-section',
+        labelAr: 'تصفح الأسئلة الشائعة',
+        labelEn: 'Browse FAQs'
+      }
+    },
+    {
       id: 'v3-updates-help-center',
       category: 'features',
       date: '2026-12-05',

@@ -281,11 +281,19 @@
     ['Superset', 'سوبر سيت', 'Superset', 'أداء تمرينين متتاليين وفق تصميم الجلسة.', 'Two exercises performed consecutively as programmed.'],
     ['Recovery', 'الاستشفاء', 'Recovery', 'العمليات التي تساعد الجسم على التعافي بين الجلسات.', 'Processes that help the body recover between sessions.']
   ];
+  window.ValhanArticlesGlossary = GLOSSARY_TERMS;
 
   function renderGlossary() {
     const searchInput = document.getElementById('glossary-search');
     const listHost = document.getElementById('glossary-list');
     if (!searchInput || !listHost) return;
+
+    const paramTerm = new URLSearchParams(location.search).get('term');
+    if (paramTerm) {
+      searchInput.value = paramTerm;
+    }
+
+    const slugify = term => String(term || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     const paint = () => {
       const q = searchInput.value.trim().toLowerCase();
@@ -293,7 +301,7 @@
       const matches = GLOSSARY_TERMS.filter(item => item.join(' ').toLowerCase().includes(q));
       listHost.innerHTML = matches.length
         ? matches.map(item => `
-            <article class="glossary-card">
+            <article class="glossary-card" id="glossary-${esc(slugify(item[0]))}">
               <div class="glossary-card-head">
                 <span class="glossary-term-code">${esc(item[0])}</span>
                 <span class="tag">${esc(ar ? item[1] : item[2])}</span>
@@ -307,6 +315,12 @@
     searchInput.addEventListener('input', paint);
     window.addEventListener('valhan:lang-change', paint);
     paint();
+
+    if (paramTerm) {
+      requestAnimationFrame(() => {
+        document.getElementById('glossary-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {

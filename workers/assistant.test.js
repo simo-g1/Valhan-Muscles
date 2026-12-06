@@ -184,6 +184,15 @@ test('Worker preserves safe upstream diagnostics, respects long Retry-After, and
     const malformed = await callWorker({ VALHAN_GEMINI_KEY: 'fixture-primary' });
     assert.equal(malformed.status, 502);
     assert.equal((await malformed.json()).errorCode, 'MALFORMED_RESPONSE');
+
+    const extendedText = JSON.stringify({
+      reply: 'Equations & coaching',
+      actions: ['equations', 'coach', 'team', 'developer', 'javascript:alert(1)']
+    });
+    globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: extendedText }] } }] }), { status: 200 });
+    const extended = await callWorker({ VALHAN_GEMINI_KEY: 'fixture-primary' });
+    assert.equal(extended.status, 200);
+    assert.deepEqual(await extended.json(), { reply: 'Equations & coaching', actions: ['equations', 'coach', 'team'] });
   } finally {
     globalThis.fetch = originalFetch;
   }

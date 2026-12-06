@@ -1,4 +1,4 @@
-/* VALHAN AI — Redesigned Chat Interface (Preserving Gemini & Worker Integration) */
+/* VALHAN AI — Redesigned Chat Interface with Platform Knowledge & Verified Navigation */
 (() => {
   'use strict';
 
@@ -10,6 +10,7 @@
       : `${ROOT}/api/assistant/health`);
     const STORE_KEY = 'valhan-ai-v3-session';
     const PREF_KEY = 'valhan-ai-v3-preferences';
+    const knowledge = () => window.ValhanAssistantModules?.knowledge || null;
 
     const NAV = Object.freeze({
       home: `${ROOT}/index.html`,
@@ -19,9 +20,13 @@
       anatomy: `${ROOT}/pages/anatomy.html`,
       academy: `${ROOT}/pages/academy.html`,
       nutrition: `${ROOT}/pages/nutrition.html`,
+      equations: `${ROOT}/pages/calorie-equations.html`,
       dashboard: `${ROOT}/pages/dashboard.html`,
       updates: `${ROOT}/pages/updates.html`,
-      help: `${ROOT}/pages/help.html`
+      help: `${ROOT}/pages/help.html`,
+      team: `${ROOT}/pages/our-team.html`,
+      coach: `${ROOT}/pages/coach.html`,
+      developer: `${ROOT}/pages/developer.html`
     });
 
     const UI_LIMITS = Object.freeze({
@@ -37,8 +42,8 @@
         title: 'VALHAN AI',
         close: 'إغلاق المساعد',
         subtitle: 'مدربك ورفيقك التفاعلي',
-        hello: 'أهلًا! أنا فالـهان، روبوتك الرياضي الذكي. تقدر تحرّكني في الموقع أو تسألني عن التمارين والخطط.',
-        placeholder: 'اسأل عن تمرين، تقسيمة، أو أداة بالموقع…',
+        hello: 'أهلًا! أنا فالـهان، روبوتك الرياضي الذكي. اسألني عن أي تمرين، خطة تدريب، معادلات السعرات، أو أداة بالموقع وسأرشدك لها مباشرة.',
+        placeholder: 'اسأل عن تمرين، معادلة سعرات، باقة، أو أداة…',
         send: 'إرسال',
         mode: 'النمط',
         friendly: 'ودود',
@@ -55,11 +60,11 @@
         fallback: 'تعذر الاتصال بالخدمة؛ أجيبك من المحتوى المحلي المتاح.',
         fail: 'لم أتمكن من الاتصال الآن. يمكنك متابعة تصفح محتوى الموقع أو المحاولة لاحقًا.',
         suggest: 'أسئلة مقترحة',
-        suggested: ['كيف أختار تقسيمة تدريب؟', 'أين أجد مكتبة التمارين؟', 'كيف أستخدم الموقع؟'],
+        suggested: ['كيف أختار تقسيمة تدريب؟', 'ما الفرق بين معادلات السعرات الثلاث؟', 'أين أدوات مقارنة التمارين؟'],
         greeting: 'أهلًا بك! مستعد نتمرّن بذكاء؟',
         modeCoach: 'إرشادات تدريبية تعليمية؛ أوقف أي حركة تسبب ألمًا حادًا واستشر مختصًا عند الحاجة.',
-        modeGuide: 'أستطيع إرشادك إلى صفحات وأدوات الموقع الموجودة.',
-        modeFriendly: 'اسألني عن VALHAN MUSCLES أو استكشف أدوات التدريب.',
+        modeGuide: 'أستطيع إرشادك مباشرة إلى صفحات وأدوات ومقالات الموقع الموجودة.',
+        modeFriendly: 'اسألني عن VALHAN MUSCLES أو استكشف أدوات التدريب والتغذية.',
         noKnowledge: 'لا أجد تفاصيل موثوقة عن ذلك في المحتوى المتاح حاليًا. جرّب مكتبة التمارين أو مركز المساعدة.',
         local: 'إجابة محلية',
         feedback: 'قيّم الإجابة',
@@ -80,16 +85,17 @@
         },
         links: {
           home: 'الرئيسية', exercises: 'مكتبة التمارين', plans: 'خطط التدريب', builder: 'منشئ الخطط',
-          academy: 'الأكاديمية', anatomy: 'تشريح العضلات', nutrition: 'التغذية', dashboard: 'لوحة التدريب',
-          updates: 'سجل التحديثات', help: 'مركز المساعدة'
+          academy: 'الأكاديمية', anatomy: 'تشريح العضلات', nutrition: 'حاسبة السعرات والتغذية',
+          equations: 'فهم معادلات السعرات', dashboard: 'لوحة التدريب', updates: 'سجل التحديثات',
+          help: 'مركز المساعدة', team: 'فريق العمل', coach: 'المدرب والباقات', developer: 'المطور Simo'
         }
       },
       en: {
         title: 'VALHAN AI',
         close: 'Close assistant',
         subtitle: 'Your living training companion',
-        hello: "Hi! I'm Valhan, your fitness robot companion. Drag me around or ask about workouts, anatomy, and tools.",
-        placeholder: 'Ask about exercises, splits, or site tools…',
+        hello: "Hi! I'm Valhan, your fitness robot companion. Ask about any exercise, workout split, calorie equation, FAQ, or platform tool and I'll link you straight there.",
+        placeholder: 'Ask about exercises, splits, equations, or tools…',
         send: 'Send',
         mode: 'Mode',
         friendly: 'Friendly',
@@ -106,11 +112,11 @@
         fallback: 'AI is unavailable; answering from locally available content.',
         fail: "I couldn't connect just now. Explore the website content or try again later.",
         suggest: 'Try asking',
-        suggested: ['How do I choose a workout split?', 'Where is the exercise library?', 'How do I use the site?'],
+        suggested: ['How do I choose a workout split?', 'Compare the 3 calorie equations', 'Where are Exercise Tools?'],
         greeting: 'Welcome! Ready to train with purpose?',
         modeCoach: 'Educational training guidance; stop any movement causing sharp pain and consult a qualified professional when needed.',
-        modeGuide: 'I can guide you to existing website pages and tools.',
-        modeFriendly: 'Ask about VALHAN MUSCLES or explore the training tools.',
+        modeGuide: 'I can guide you directly to verified website pages, tools, and articles.',
+        modeFriendly: 'Ask about VALHAN MUSCLES or explore the training & nutrition tools.',
         noKnowledge: "I can't find reliable details about that in the available content yet. Try the exercise library or Help Center.",
         local: 'Local answer',
         feedback: 'Rate this answer',
@@ -131,8 +137,9 @@
         },
         links: {
           home: 'Home', exercises: 'Exercise library', plans: 'Workout plans', builder: 'Plan builder',
-          academy: 'Academy', anatomy: 'Muscle anatomy', nutrition: 'Nutrition', dashboard: 'Dashboard',
-          updates: 'Site Updates', help: 'Help Center'
+          academy: 'Academy', anatomy: 'Muscle anatomy', nutrition: 'Calorie calculator & nutrition',
+          equations: 'Calorie equations', dashboard: 'Dashboard', updates: 'Site Updates',
+          help: 'Help Center', team: 'Our Team', coach: 'Coach & Packages', developer: 'Developer Simo'
         }
       }
     };
@@ -142,16 +149,31 @@
     const makeMessageId = () => (typeof crypto?.randomUUID === 'function'
       ? crypto.randomUUID()
       : `va-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-    const safeAction = key => (Object.hasOwn(NAV, key) ? key : null);
+
+    const safeAction = actionSpec => {
+      const mod = knowledge();
+      if (mod?.validateAction) {
+        return mod.validateAction(actionSpec, ROOT, getLang());
+      }
+      if (typeof actionSpec === 'string' && Object.hasOwn(NAV, actionSpec)) {
+        return { kind: 'link', href: NAV[actionSpec], relPath: actionSpec, label: copy().links[actionSpec] || actionSpec };
+      }
+      return null;
+    };
+
+    const serializeAction = validated => {
+      if (!validated) return null;
+      if (validated.kind === 'ui') {
+        return `ui:${validated.ui}`;
+      }
+      return {
+        kind: 'link',
+        relPath: validated.relPath,
+        label: validated.label
+      };
+    };
+
     const byteLength = value => new TextEncoder().encode(value).length;
-    const normalizeText = value => String(value || '')
-      .toLocaleLowerCase()
-      .replace(/[\u064B-\u065F\u0670]/g, '')
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي')
-      .replace(/\s+/g, ' ')
-      .trim();
 
     let prefs = { mode: 'friendly', mock: true };
     let hasSavedMockPref = false;
@@ -166,6 +188,7 @@
     prefs.mock = prefs.mock !== false;
 
     let history = [];
+    let activeTopic = '';
     let isSending = false;
     let serviceAvailable = false;
     let restoreFocus = null;
@@ -326,7 +349,13 @@
     const renderQuick = () => {
       quickEl.replaceChildren();
       quickEl.setAttribute('aria-label', t('suggest'));
-      copy().suggested.forEach(question => {
+      const mod = knowledge();
+      const currentPage = document.body.dataset.page || 'home';
+      const items = mod?.getSuggestions
+        ? mod.getSuggestions({ lang: getLang(), page: currentPage, topic: activeTopic })
+        : copy().suggested;
+
+      items.forEach(question => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = question;
@@ -354,15 +383,32 @@
         item.append(badge);
       }
 
-      const validActions = (Array.isArray(actions) ? actions : []).map(safeAction).filter(Boolean).slice(0, 3);
+      const validActions = (Array.isArray(actions) ? actions : []).map(safeAction).filter(Boolean).slice(0, 4);
       if (validActions.length) {
         const actionRow = document.createElement('div');
         actionRow.className = 'va-actions-row';
-        validActions.forEach(key => {
+        validActions.forEach(action => {
+          if (action.kind === 'ui') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'va-action';
+            btn.textContent = `${action.label} ⚙`;
+            btn.addEventListener('click', () => {
+              if (action.ui === 'settings') {
+                close({ keepActivity: true });
+                window.ValhanSettings?.open?.();
+              } else if (action.ui === 'saved') {
+                close({ keepActivity: true });
+                window.ValhanSavedHub?.openDrawer?.();
+              }
+            });
+            actionRow.append(btn);
+            return;
+          }
           const link = document.createElement('a');
-          link.href = NAV[key];
+          link.href = action.href;
           link.className = 'va-action';
-          link.textContent = `${copy().links[key]} ↗`;
+          link.textContent = `${action.label} ↗`;
           actionRow.append(link);
         });
         item.append(actionRow);
@@ -432,7 +478,16 @@
       return entry;
     };
 
-    const contextFor = () => {
+    const contextFor = (question = '') => {
+      const mod = knowledge();
+      if (mod?.buildAiContext) {
+        return mod.buildAiContext({
+          lang: getLang(),
+          page: document.body.dataset.page || 'unknown',
+          root: ROOT,
+          question
+        });
+      }
       const pageText = (document.querySelector('main')?.innerText || document.title).replace(/\s+/g, ' ').slice(0, 2000);
       const exercises = (window.ValhanExercises || []).slice(0, 55).map(ex => `${ex.name?.en || ex.legacyName}|${ex.name?.ar || ''}|${ex.muscle}|${ex.equipment}|${ex.instructions?.en || ex.how || ''}`).join('\n').slice(0, 3600);
       const articles = (window.ValhanArticles?.list || []).slice(0, 18).map(a => `${a.title?.[1] || ''}|${a.title?.[0] || ''}|${a.intro?.[1] || ''}|${a.intro?.[0] || ''}`).join('\n').slice(0, 3000);
@@ -441,7 +496,7 @@
     };
 
     const makeRequestBody = question => {
-      const context = contextFor();
+      const context = contextFor(question);
       const completeGeminiTurns = [];
       for (let index = 0; index < history.length - 1; index += 1) {
         const userMessage = history[index];
@@ -474,115 +529,11 @@
     };
 
     const localAnswer = question => {
-      const qNorm = normalizeText(question);
-      const ar = getLang() === 'ar';
-      const exercises = window.ValhanExercises || [];
-      const articles = window.ValhanArticles?.list || [];
-
-      let bestExercise = null;
-      let bestScore = 0;
-      for (const ex of exercises) {
-        for (const candidate of [ex.name?.en, ex.name?.ar, ex.legacyName]) {
-          const norm = normalizeText(candidate);
-          if (norm && norm.length >= 3 && qNorm.includes(norm) && norm.length > bestScore) {
-            bestExercise = ex;
-            bestScore = norm.length;
-          }
-        }
+      const mod = knowledge();
+      if (mod?.answerQuestion) {
+        return mod.answerQuestion(question, { lang: getLang(), root: ROOT });
       }
-      if (bestExercise) {
-        const how = (ar ? bestExercise.instructions?.ar : bestExercise.instructions?.en) || bestExercise.how || '';
-        return {
-          text: `${ar ? `في مكتبة التمارين: ${bestExercise.name?.ar || bestExercise.name?.en}. العضلة: ${bestExercise.muscle}. المعدة: ${bestExercise.equipment}.` : `From the exercise library: ${bestExercise.name?.en || bestExercise.name?.ar}. Muscle: ${bestExercise.muscle}. Equipment: ${bestExercise.equipment}.`}${how ? ` ${how}` : ''}`,
-          actions: ['exercises']
-        };
-      }
-
-      const article = articles.find(item => [item.title?.[0], item.title?.[1], item.slug]
-        .some(value => { const norm = normalizeText(value); return norm && norm.length >= 4 && qNorm.includes(norm); }));
-      if (article) {
-        return { text: `${article.title[ar ? 0 : 1]} — ${article.intro[ar ? 0 : 1]}`, actions: ['academy'] };
-      }
-
-      if (/split|تقسيم|جدول|plan|خط[هة] تدريب|workout plan/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'تجد في الأكاديمية دليل اختيار التقسيمة، كما يمكنك تصفح الخطط الجاهزة أو بناء خطة مخصصة. اختر ما يناسب أيامك والتعافي.'
-            : 'The Academy explains workout splits. You can also browse ready-made plans or build your own. Choose a schedule you can sustain and recover from.',
-          actions: ['academy', 'plans', 'builder']
-        };
-      }
-      if (/anatomy|تشريح/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'خريطة تشريح العضلات تساعدك على استكشاف كل مجموعة عضلية ومعرفة التمارين المرتبطة بها.'
-            : 'The muscle anatomy map lets you inspect each muscle group and jump to its related exercises.',
-          actions: ['anatomy', 'exercises']
-        };
-      }
-      if (/nutrition|غذاء|سعرات|تغذي|bmr|tdee|بروتين|كارب/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'لدى الموقع صفحة تثقيف غذائي وحاسبة طاقة تقديرية. الحاسبة تعليمية وليست بديلًا عن مختص.'
-            : 'The site has a nutrition education page and an estimated energy calculator. It is educational, not a substitute for a professional.',
-          actions: ['nutrition']
-        };
-      }
-      if (/builder|منشئ|بناء خط/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'منشئ الخطط يتيح تنظيم أيام التدريب والتمارين والمجموعات والتكرارات وتصدير الخطة.'
-            : 'The workout builder lets you organize training days, exercises, sets and reps, and export your plan.',
-          actions: ['builder']
-        };
-      }
-
-      const groupMatches = exercises.filter(ex => [ex.muscle, ex.equipment]
-        .some(value => { const norm = normalizeText(value); return norm && norm.length >= 3 && qNorm.includes(norm); }));
-      if (groupMatches.length) {
-        const sampleNames = groupMatches.slice(0, 3).map(ex => (ar ? (ex.name?.ar || ex.name?.en) : (ex.name?.en || ex.name?.ar))).join('، ');
-        return {
-          text: ar
-            ? `توجد ${groupMatches.length} تمارين مطابقة في المكتبة، منها: ${sampleNames}. يمكنك تصفحها والمقارنة بينها من مكتبة التمارين.`
-            : `Found ${groupMatches.length} matching exercises in the library, including: ${sampleNames}. Explore and compare them in the exercise library.`,
-          actions: ['exercises', 'anatomy']
-        };
-      }
-
-      if (/update|changelog|whats new|تحديث|تحديثات|ما الجديد/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'يمكنك متابعة جميع التحديثات والتحسينات الموثقة في صفحة سجل التحديثات، مع ملخص أحدث 6 بطاقات في الرئيسية.'
-            : 'You can inspect the chronological platform changelog on the Site Updates page, while the homepage highlights the latest 6 cards.',
-          actions: ['updates', 'home']
-        };
-      }
-      if (/help|faq|tutorial|how to use|استخدام|مساعده|شرح|اسئله شائعه|فيديو/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'يضم مركز المساعدة شروحات منظمة لاستخدام المنصة وأدواتها بالإضافة إلى الأسئلة الشائعة حول الحفظ والتدريب والتخصيص.'
-            : 'The Help Center includes structured usage tutorials and verified FAQs covering saving, workout building, AI, and customization.',
-          actions: ['help', 'builder']
-        };
-      }
-
-      if (/exercise|تمرين|تمارين|عضل|muscle|equipment|معد/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'استكشف مكتبة التمارين للبحث حسب العضلة والمعدة، واستخدم أدوات المقارنة والبدائل ومستكشف المعدات.'
-            : 'Explore the exercise library to search by muscle and equipment, and use its comparison, alternatives, and equipment tools.',
-          actions: ['exercises', 'anatomy']
-        };
-      }
-      if (/where|اين|صفح|navigate|اذهب/.test(qNorm)) {
-        return {
-          text: ar
-            ? 'يمكنك استكشاف الخطط ومكتبة التمارين والأكاديمية وسجل التحديثات ومركز المساعدة ومنشئ الخطط من الروابط التالية.'
-            : 'You can explore plans, exercises, the academy, site updates, the help center, and the plan builder using these links.',
-          actions: ['plans', 'exercises', 'help']
-        };
-      }
-      return { text: t('noKnowledge'), actions: ['exercises', 'help'] };
+      return { text: t('noKnowledge'), actions: ['exercises', 'help'], topic: 'general' };
     };
 
     const requestError = statusCode => (
@@ -611,6 +562,11 @@
       chatEl.append(typing);
       chatEl.scrollTop = chatEl.scrollHeight;
 
+      const mod = knowledge();
+      if (mod?.ensureDatasetsLoaded) {
+        await mod.ensureDatasetsLoaded(ROOT);
+      }
+
       let answerText;
       let actions = [];
       let local = prefs.mock;
@@ -620,7 +576,8 @@
           await new Promise(resolve => setTimeout(resolve, isReducedMotion() ? 0 : 220));
           const result = localAnswer(question);
           answerText = result.text;
-          actions = result.actions;
+          activeTopic = result.topic || activeTopic;
+          actions = (result.actions || []).map(serializeAction).filter(Boolean);
           status(t('mock'));
           setMood('Talking');
         } else {
@@ -640,7 +597,18 @@
           }
           if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error(t('fail'));
           answerText = data.reply.trim().slice(0, 3000);
-          actions = Array.isArray(data.actions) ? data.actions.map(safeAction).filter(Boolean).slice(0, 3) : [];
+          if (mod?.resolveLinksForAi) {
+            const resolved = mod.resolveLinksForAi({
+              question,
+              serverActions: data.actions,
+              lang: getLang(),
+              root: ROOT
+            });
+            activeTopic = resolved.topic || activeTopic;
+            actions = resolved.actions.map(serializeAction).filter(Boolean);
+          } else {
+            actions = Array.isArray(data.actions) ? data.actions.map(safeAction).filter(Boolean).map(serializeAction).slice(0, 3) : [];
+          }
           status(t('online'));
           setMood('Talking');
         }
@@ -649,7 +617,8 @@
         try {
           const result = localAnswer(question);
           answerText = `${error.status ? requestError(error.status) : t('fallback')} ${result.text}`;
-          actions = result.actions;
+          activeTopic = result.topic || activeTopic;
+          actions = (result.actions || []).map(serializeAction).filter(Boolean);
         } catch {
           answerText = t('fail');
           actions = [];
@@ -665,6 +634,7 @@
       saveHistory();
       addHistory('assistant', answerText, { local, actions });
       renderMessages();
+      renderQuick();
       window.setTimeout(() => {
         if (!isSending && !panel.hidden) setMood('Happy');
       }, 1100);
@@ -718,6 +688,7 @@
       status(t('greeting'), false);
       translate();
       chatEl.scrollTop = chatEl.scrollHeight;
+      knowledge()?.ensureDatasetsLoaded?.(ROOT);
       window.setTimeout(() => inputEl.focus(), 60);
     };
 
@@ -760,8 +731,10 @@
 
     clearBtn.addEventListener('click', () => {
       history = [];
+      activeTopic = '';
       saveHistory();
       renderMessages();
+      renderQuick();
       status(t('cleared'));
       inputEl.focus();
     });
@@ -842,8 +815,10 @@
       },
       clear() {
         history = [];
+        activeTopic = '';
         saveHistory();
         renderMessages();
+        renderQuick();
         status(t('cleared'));
       },
       syncMood: mood => {

@@ -9,6 +9,7 @@
   const tr = (a, e) => (ar() ? a : e);
   const root = document.body.dataset.root || '..';
 
+  const Eq = window.ValhanCalorieEquations;
   const ACTIVITY_OPTIONS = [
     { value: '1.2', ar: 'خامل (حركة يومية محدودة)', en: 'Sedentary (minimal daily movement)' },
     { value: '1.375', ar: 'نشاط خفيف (1–3 أيام أسبوعيًا)', en: 'Lightly active (1–3 days/week)' },
@@ -92,7 +93,9 @@
     }
   ];
 
+  let selectedEquation = Eq ? Eq.loadPreferredEquation() : 'mifflin';
   let lastCalculation = null;
+  let hasSubmitted = false;
 
   function syncSelectLabels() {
     const sexSelect = $('#energy-sex');
@@ -112,6 +115,55 @@
       ).join('');
       actSelect.value = current || '1.55';
     }
+  }
+
+  function renderEquationSelector() {
+    const host = $('#energy-equation-options');
+    if (!host || !Eq) return;
+
+    host.innerHTML = Eq.EQUATIONS.map(eq => {
+      const selected = eq.id === selectedEquation;
+      return `
+        <label class="ve-eq-option${selected ? ' is-selected' : ''}" data-eq-card="${eq.id}">
+          <input type="radio" name="energy-equation" value="${eq.id}" ${selected ? 'checked' : ''}>
+          <div class="ve-eq-option-head">
+            <span class="ve-eq-option-title">${tr(eq.nameAr, eq.nameEn)}</span>
+            <span class="ve-eq-badge${eq.recommended ? ' is-primary' : ''}">${tr(eq.badgeAr, eq.badgeEn)}</span>
+          </div>
+          <p class="ve-eq-option-desc">${tr(eq.bestForAr, eq.bestForEn)}</p>
+        </label>`;
+    }).join('');
+
+    syncBodyFatField();
+    syncEquationDetails();
+  }
+
+  function syncBodyFatField() {
+    const wrap = $('#energy-bodyfat-wrap');
+    const input = $('#energy-bodyfat');
+    if (!wrap || !input) return;
+
+    const isKatch = selectedEquation === 'katch';
+    wrap.hidden = !isKatch;
+    input.required = isKatch;
+    input.disabled = !isKatch;
+
+    const sexWrap = $('#energy-sex-wrap');
+    const sexSelect = $('#energy-sex');
+    if (sexWrap && sexSelect) {
+      sexWrap.style.opacity = isKatch ? '0.68' : '';
+      sexSelect.setAttribute('aria-disabled', String(isKatch));
+    }
+  }
+
+  function syncEquationDetails() {
+    const noteEl = $('#energy-equation-note');
+    if (!noteEl || !Eq) return;
+    const meta = Eq.getEquationMeta(selectedEquation);
+    noteEl.textContent = `${tr(meta.summaryAr, meta.summaryEn)} ${tr(
+      'يُضرب ناتج BMR في معامل النشاط للحصول على تقدير TDEE، وتبقى النتائج مرجعية تعليمية قابلة للاختلاف الفردي.',
+      'Your BMR is multiplied by your activity factor to approximate TDEE; all results remain educational reference estimates.'
+    )}`;
   }
 
   function renderEducation() {
@@ -142,6 +194,7 @@
           'This content provides general nutrition and energy education and is not a substitute for advice from a qualified physician or registered dietitian.'
         )}</p>
         <div class="actions" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <a class="btn btn-outline btn-sm" href="${root}/pages/calorie-equations.html">${tr('تعرّف على جميع المعادلات', 'Learn About All Equations')}</a>
           <a class="btn btn-outline btn-sm" href="${root}/pages/article.html?a=bmr-tdee">${tr('اقرأ مقال BMR و TDEE', 'Read BMR & TDEE Article')}</a>
           <a class="btn btn-outline btn-sm" href="${root}/pages/article.html?a=macronutrients">${tr('دليل العناصر الغذائية', 'Macronutrients Guide')}</a>
           <a class="btn btn-outline btn-sm" href="${root}/pages/academy.html#glossary-section">${tr('قاموس اللياقة البدنية', 'Fitness Glossary')}</a>
@@ -153,10 +206,10 @@
     const result = $('#energy-result');
     if (!result || !lastCalculation) return;
 
-    const { type, age, bmr, tdee } = lastCalculation;
+    const { status, age, bmrRounded, tdeeRounded, leanBodyMassKg, equationMeta } = lastCalculation;
     result.hidden = false;
 
-    if (type === 'under14') {
+    if (status === 'under14') {
       result.innerHTML = `
         <strong>${tr('العمر خارج النطاق المتاح للحاسبة', 'Age below calculator minimum')}</strong>
         <p>${tr(
@@ -166,7 +219,27 @@
       return;
     }
 
-    if (type === 'invalid') {
+    if (status === 'missing_body_fat') {
+      result.innerHTML = `
+        <strong>${tr('نسبة الدهون مطلوبة لمعادلة Katch–McArdle', 'Body Fat % Required for Katch–McArdle')}</strong>
+        <p>${tr(
+          'أدخل نسبة دهون الجسم (بين 3% و70%) لحساب الكتلة الخالية من الدهون، أو اختر معادلة Mifflin–St Jeor الموصى بها إذا لم تكن تعرف نسبة الدهون.',
+          'Enter your body-fat percentage (3%–70%) so Lean Body Mass can be calculated, or choose the recommended Mifflin–St Jeor equation if unknown.'
+        )}</p>`;
+      return;
+    }
+
+    if (status === 'invalid_body_fat') {
+      result.innerHTML = `
+        <strong>${tr('يرجى مراجعة نسبة الدهون المدخلة', 'Please review entered body fat %')}</strong>
+        <p>${tr(
+          'أدخل نسبة دهون واقعية بين 3% و70% لمعادلة Katch–McArdle.',
+          'Please enter a realistic body-fat percentage between 3% and 70% for Katch–McArdle.'
+        )}</p>`;
+      return;
+    }
+
+    if (status === 'invalid') {
       result.innerHTML = `
         <strong>${tr('يرجى مراجعة القيم المدخلة', 'Please review entered values')}</strong>
         <p>${tr(
@@ -176,12 +249,21 @@
       return;
     }
 
-    if (type === 'youth') {
+    const eqName = equationMeta ? tr(equationMeta.nameAr, equationMeta.nameEn) : 'Mifflin–St Jeor';
+    const lbmRow = Number.isFinite(leanBodyMassKg)
+      ? `<div class="vc-stat-row"><span>${tr('الكتلة الخالية من الدهون التقديرية (LBM)', 'Estimated Lean Body Mass (LBM)')}</span><strong>${leanBodyMassKg.toFixed(1)} kg</strong></div>`
+      : '';
+
+    if (status === 'youth') {
       result.innerHTML = `
-        <span class="tag" style="margin-bottom:8px;">${tr('وضع النمو التثقيفي (14–17 سنة)', 'Growth-Stage Educational Mode (14–17)')}</span>
+        <div class="ve-result-meta">
+          <span class="tag">${tr('وضع النمو التثقيفي (14–17 سنة)', 'Growth-Stage Educational Mode (14–17)')}</span>
+          <span class="ve-eq-badge is-primary">${tr(`المعادلة: ${eqName}`, `Equation: ${eqName}`)}</span>
+        </div>
         <strong style="display:block; margin-bottom:8px;">${tr('مرجع طاقة تثقيفي لمرحلة النمو — بدون أي عجز سعرات', 'Educational Growth-Phase Reference — No Calorie Deficits')}</strong>
-        <div class="vc-stat-row"><span>${tr('معدل الأيض الأساسي المرجعي (BMR)', 'Reference Resting Rate (BMR)')}</span><strong>${Math.round(bmr)} kcal/day</strong></div>
-        <div class="vc-stat-row"><span>${tr('تقدير طاقة التوازن والنشاط المرجعي', 'Reference Maintenance & Activity Energy')}</span><strong>${Math.round(tdee)} kcal/day</strong></div>
+        ${lbmRow}
+        <div class="vc-stat-row"><span>${tr('معدل الأيض الأساسي المرجعي (BMR)', 'Reference Resting Rate (BMR)')}</span><strong>${bmrRounded} kcal/day</strong></div>
+        <div class="vc-stat-row"><span>${tr('تقدير طاقة التوازن والنشاط المرجعي', 'Reference Maintenance & Activity Energy')}</span><strong>${tdeeRounded} kcal/day</strong></div>
         <p class="vc-help">${tr(
           `في عمر ${age} سنة، ما زال الجسم في مرحلة النمو والتطور الطبيعي؛ لذلك تُعرض هذه الأرقام للتثقيف وفهم توازن الطاقة فقط، ولا نقدم أهدافًا لإنقاص الوزن أو عجز سعرات أو حميات تقييدية في هذه المرحلة. قد يحتاج جسمك طاقة أعلى أثناء النمو والنشاط البدني، لذا استشر ولي الأمر أو المدرب أو المختص الطبي عند الحاجة.`,
           `At age ${age}, your body is still actively growing and developing. These numbers are strictly an educational reference for energy balance—no weight-loss goals, calorie deficits, or restrictive targets are offered. Growing bodies often require extra nourishment, so consult parents, a coach, or a healthcare specialist for personal guidance.`
@@ -190,59 +272,88 @@
     }
 
     result.innerHTML = `
-      <span class="tag" style="margin-bottom:8px;">${tr('تقدير البالغين (18+ سنة)', 'Adult Reference Estimate (18+)')}</span>
+      <div class="ve-result-meta">
+        <span class="tag">${tr('تقدير البالغين (18+ سنة)', 'Adult Reference Estimate (18+)')}</span>
+        <span class="ve-eq-badge is-primary">${tr(`المعادلة: ${eqName}`, `Equation: ${eqName}`)}</span>
+      </div>
       <strong style="display:block; margin-bottom:8px;">${tr('تقدير تقريبي لاستهلاك الطاقة اليومي', 'Approximate Daily Energy Estimate')}</strong>
-      <div class="vc-stat-row"><span>${tr('معدل الأيض الأساسي (BMR)', 'Basal Metabolic Rate (BMR)')}</span><strong>${Math.round(bmr)} kcal/day</strong></div>
-      <div class="vc-stat-row"><span>${tr('إجمالي الإنفاق اليومي (TDEE)', 'Total Daily Energy Expenditure (TDEE)')}</span><strong>${Math.round(tdee)} kcal/day</strong></div>
+      ${lbmRow}
+      <div class="vc-stat-row"><span>${tr('معدل الأيض الأساسي (BMR)', 'Basal Metabolic Rate (BMR)')}</span><strong>${bmrRounded} kcal/day</strong></div>
+      <div class="vc-stat-row"><span>${tr('إجمالي الإنفاق اليومي (TDEE)', 'Total Daily Energy Expenditure (TDEE)')}</span><strong>${tdeeRounded} kcal/day</strong></div>
       <p class="vc-help">${tr(
-        'هذه القيم تقديرية بالاعتماد على معادلة Mifflin–St Jeor لتوضيح مفهوم الطاقة اليومية فقط، وليست وصفة طبية أو هدفًا إلزاميًا.',
-        'Values use the Mifflin–St Jeor equation to illustrate daily energy expenditure; they are approximate estimates and not medical advice.'
+        `هذه القيم تقديرية بالاعتماد على معادلة ${eqName} لتوضيح مفهوم الطاقة اليومية فقط، وليست وصفة طبية أو هدفًا إلزاميًا.`,
+        `Values use the ${eqName} equation to illustrate daily energy expenditure; they are approximate estimates and not medical advice.`
       )}</p>`;
+  }
+
+  function runCalculation({ focusMissingBodyFat = false } = {}) {
+    if (!Eq) return;
+    const calc = Eq.calculateEnergyEstimate({
+      equation: selectedEquation,
+      age: $('#energy-age')?.value,
+      sex: $('#energy-sex')?.value === 'female' ? 'female' : 'male',
+      weightKg: $('#energy-weight')?.value,
+      heightCm: $('#energy-height')?.value,
+      activityFactor: $('#energy-activity')?.value,
+      bodyFatPct: $('#energy-bodyfat')?.value
+    });
+    lastCalculation = calc;
+    renderCalculationResult();
+    if (focusMissingBodyFat && calc.status === 'missing_body_fat') {
+      $('#energy-bodyfat')?.focus();
+    }
+  }
+
+  function hasCoreInputsFilled() {
+    return Boolean(
+      $('#energy-age')?.value?.trim() &&
+      $('#energy-weight')?.value?.trim() &&
+      $('#energy-height')?.value?.trim()
+    );
   }
 
   function bindForm() {
     const form = $('#energy-form');
+    const eqHost = $('#energy-equation-options');
     if (!form) return;
+
+    eqHost?.addEventListener('change', event => {
+      const radio = event.target.closest('input[name="energy-equation"]');
+      if (!radio || !Eq) return;
+      selectedEquation = Eq.savePreferredEquation(radio.value);
+      renderEquationSelector();
+      if (hasSubmitted || hasCoreInputsFilled()) {
+        runCalculation({ focusMissingBodyFat: selectedEquation === 'katch' && !$('#energy-bodyfat')?.value?.trim() });
+      }
+    });
 
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const age = Number($('#energy-age')?.value);
-      const weight = Number($('#energy-weight')?.value);
-      const height = Number($('#energy-height')?.value);
-      const activity = Number($('#energy-activity')?.value);
-      const sex = $('#energy-sex')?.value === 'female' ? 'female' : 'male';
+      hasSubmitted = true;
+      runCalculation({ focusMissingBodyFat: true });
+    });
 
-      if (!Number.isFinite(age) || age < 14) {
-        lastCalculation = { type: 'under14' };
-        renderCalculationResult();
-        return;
-      }
+    const handleLiveUpdate = () => {
+      if (!hasSubmitted && !lastCalculation) return;
+      runCalculation({ focusMissingBodyFat: false });
+    };
 
-      if (!Number.isFinite(weight) || !Number.isFinite(height) || !Number.isFinite(activity) || age > 100 || weight < 30 || weight > 300 || height < 120 || height > 230) {
-        lastCalculation = { type: 'invalid' };
-        renderCalculationResult();
-        return;
-      }
-
-      const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
-      const tdee = bmr * activity;
-
-      lastCalculation = {
-        type: age < 18 ? 'youth' : 'adult',
-        age,
-        bmr,
-        tdee
-      };
-      renderCalculationResult();
+    ['energy-age', 'energy-weight', 'energy-height', 'energy-bodyfat'].forEach(id => {
+      $(`#${id}`)?.addEventListener('input', handleLiveUpdate);
+    });
+    ['energy-sex', 'energy-activity'].forEach(id => {
+      $(`#${id}`)?.addEventListener('change', handleLiveUpdate);
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     syncSelectLabels();
+    renderEquationSelector();
     renderEducation();
     bindForm();
     window.addEventListener('valhan:lang-change', () => {
       syncSelectLabels();
+      renderEquationSelector();
       renderEducation();
       renderCalculationResult();
     });

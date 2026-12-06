@@ -8,6 +8,7 @@
       'js/features/assistant/character.js',
       'js/features/assistant/behavior.js',
       'js/features/assistant/drag.js',
+      'js/features/assistant/knowledge.js',
       'js/features/assistant/guide.js',
       'js/features/assistant/chat.js',
       'js/features/assistant.js'

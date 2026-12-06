@@ -105,6 +105,13 @@
     document.querySelector('[data-close]')?.addEventListener('click', () => planModal?.classList.remove('open'));
     planModal?.addEventListener('click', e => { if (e.target === planModal) planModal.classList.remove('open'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') planModal?.classList.remove('open'); });
+
+    const paramPlan = new URLSearchParams(location.search).get('plan');
+    if (paramPlan && plans.some(p => p.id === paramPlan)) {
+      requestAnimationFrame(() => {
+        grid?.querySelector(`[data-plan="${paramPlan}"]`)?.click();
+      });
+    }
   }
 
 

@@ -4,6 +4,7 @@
   const tutorialsHost = document.getElementById('help-tutorials-grid');
   const faqHost = document.getElementById('help-faq-list');
   const faqFiltersHost = document.getElementById('help-faq-filters');
+  const faqSearchInput = document.getElementById('help-faq-search');
   if (!tutorialsHost && !faqHost) return;
 
   const lang = () => window.ValhanLang?.() || document.documentElement.lang || 'ar';
@@ -18,14 +19,17 @@
 
   const FAQ_CATEGORIES = {
     all: { ar: 'الكل', en: 'All' },
-    data: { ar: 'الحفظ والبيانات', en: 'Data & Saving' },
-    training: { ar: 'الخطط والتمارين', en: 'Training & Builder' },
-    nutrition: { ar: 'التغذية (14+)', en: 'Nutrition (14+)' },
+    general: { ar: 'عام والاستخدام', en: 'General Usage' },
+    data: { ar: 'الحفظ والنسخ الاحتياطي', en: 'Saving & Backups' },
+    training: { ar: 'الخطط ومنشئ الجداول', en: 'Plans & Builder' },
+    nutrition: { ar: 'السعرات والمعادلات (14+)', en: 'Calories & Equations' },
     ai: { ar: 'مساعد VALHAN AI', en: 'VALHAN AI' },
-    navigation: { ar: 'التنقل والتخصيص', en: 'Navigation & Theme' }
+    coaching: { ar: 'التدريب أونلاين والفريق', en: 'Coaching & Team' },
+    navigation: { ar: 'الأدوات والتخصيص', en: 'Tools & Settings' }
   };
 
   let activeFaqCat = 'all';
+  let faqSearchQuery = '';
   let openFaqIds = new Set();
 
   function renderTutorials() {
@@ -94,8 +98,18 @@
     let items = limit > 0
       ? data.filter(item => item.featured).slice(0, limit)
       : data;
+
     if (!limit && activeFaqCat !== 'all') {
       items = items.filter(item => item.category === activeFaqCat);
+    }
+
+    if (!limit && faqSearchQuery) {
+      const q = faqSearchQuery.toLowerCase();
+      items = items.filter(item => {
+        const catMeta = FAQ_CATEGORIES[item.category] || {};
+        const haystack = `${item.id} ${item.q.ar} ${item.q.en} ${item.a.ar} ${item.a.en} ${catMeta.ar || ''} ${catMeta.en || ''}`.toLowerCase();
+        return haystack.includes(q);
+      });
     }
 
     if (!openFaqIds.size && items.length) {
@@ -103,7 +117,7 @@
     }
 
     if (!items.length) {
-      faqHost.innerHTML = `<div class="empty">${t('لا توجد أسئلة مطابقة لهذا التصنيف.', 'No FAQs match this category.')}</div>`;
+      faqHost.innerHTML = `<div class="empty">${t('لا توجد أسئلة مطابقة لبحثك أو هذا التصنيف.', 'No FAQs match your search or selected category.')}</div>`;
       return;
     }
 
@@ -113,7 +127,7 @@
       const panelId = `faq-panel-${item.id}`;
       const btnId = `faq-btn-${item.id}`;
       return `
-        <article class="faq-item${isOpen ? ' is-open' : ''}" data-faq-id="${esc(item.id)}">
+        <article class="faq-item${isOpen ? ' is-open' : ''}" id="faq-${esc(item.id)}" data-faq-id="${esc(item.id)}">
           <h3 class="faq-question">
             <button type="button" class="faq-trigger" id="${esc(btnId)}" aria-expanded="${isOpen}" aria-controls="${esc(panelId)}">
               <span>${esc(ar ? item.q.ar : item.q.en)}</span>
@@ -127,6 +141,36 @@
     }).join('');
   }
 
+  function applyDeepLinkFaq() {
+    if (!faqHost || Number(faqHost.dataset.limit || 0) > 0) return;
+    const params = new URLSearchParams(window.location.search);
+    let targetId = params.get('faq');
+    if (!targetId && window.location.hash.startsWith('#faq-panel-')) {
+      targetId = window.location.hash.replace('#faq-panel-', '');
+    } else if (!targetId && window.location.hash.startsWith('#faq-') && window.location.hash !== '#faq-section') {
+      targetId = window.location.hash.slice(1);
+    }
+    if (!targetId) return;
+
+    const data = window.ValhanHelpCenter?.faqs || [];
+    const match = data.find(item => item.id === targetId || item.id === `faq-${targetId}`);
+    if (!match) return;
+
+    activeFaqCat = 'all';
+    faqSearchQuery = '';
+    if (faqSearchInput) faqSearchInput.value = '';
+    openFaqIds = new Set([match.id]);
+    renderFaqFilters();
+    renderFaqs();
+
+    const el = faqHost.querySelector(`[data-faq-id="${CSS?.escape ? CSS.escape(match.id) : match.id}"]`);
+    if (el) {
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  }
+
   function renderAll() {
     renderTutorials();
     renderFaqFilters();
@@ -138,6 +182,18 @@
     if (!btn) return;
     activeFaqCat = btn.dataset.faqCat;
     renderFaqFilters();
+    renderFaqs();
+  });
+
+  faqSearchInput?.addEventListener('input', e => {
+    faqSearchQuery = e.target.value.trim();
+    if (faqSearchQuery) {
+      const data = window.ValhanHelpCenter?.faqs || [];
+      const firstMatch = data.find(item =>
+        `${item.q.ar} ${item.q.en} ${item.a.ar} ${item.a.en}`.toLowerCase().includes(faqSearchQuery.toLowerCase())
+      );
+      if (firstMatch) openFaqIds.add(firstMatch.id);
+    }
     renderFaqs();
   });
 
@@ -178,9 +234,14 @@
   window.addEventListener('valhan:lang-change', renderAll);
   window.addEventListener('valhan:settings-change', renderAll);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderAll, { once: true });
-  } else {
+  const boot = () => {
     renderAll();
+    applyDeepLinkFaq();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
   }
 })();
