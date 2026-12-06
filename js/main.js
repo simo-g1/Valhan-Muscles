@@ -201,7 +201,7 @@
       {
         type: 'group',
         id: 'academy',
-        pages: ['academy', 'article'],
+        pages: ['academy', 'article', 'calorie-equations', 'updates', 'help'],
         ar: 'الأكاديمية',
         en: 'Academy',
         items: [
@@ -222,6 +222,33 @@
             en: 'Fitness Glossary',
             descAr: 'شرح مبسط لأهم المصطلحات الرياضية',
             descEn: 'Clear definitions of fitness terms'
+          },
+          {
+            page: 'calorie-equations',
+            href: urlFor('calorie-equations.html'),
+            icon: 'fa-calculator',
+            ar: 'فهم معادلات السعرات',
+            en: 'Calorie Equations',
+            descAr: 'مقارنة Mifflin-St Jeor وHarris-Benedict وKatch-McArdle',
+            descEn: 'Compare Mifflin-St Jeor, Harris-Benedict & Katch-McArdle'
+          },
+          {
+            page: 'updates',
+            href: urlFor('updates.html'),
+            icon: 'fa-clock-rotate-left',
+            ar: 'سجل التحديثات',
+            en: 'Site Updates',
+            descAr: 'تاريخ تطوير المنصة والميزات المضافة',
+            descEn: 'Chronological changelog & features'
+          },
+          {
+            page: 'help',
+            href: urlFor('help.html'),
+            icon: 'fa-circle-question',
+            ar: 'مركز المساعدة',
+            en: 'Help Center',
+            descAr: 'شروحات المنصة والأسئلة الشائعة',
+            descEn: 'Tutorials, guides & verified FAQs'
           }
         ]
       },
@@ -318,7 +345,23 @@
             }).join('')}
           </div>
         </div>`;
-    }).join('');
+    }).join('') + `
+      <div class="nav-mobile-tools" aria-label="Quick tools">
+        <a class="btn btn-primary btn-sm nav-mobile-builder" href="${urlFor('workout-builder.html')}">
+          <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+          <span data-ar="أنشئ خطتك" data-en="Workout Builder">${t('أنشئ خطتك', 'Workout Builder')}</span>
+        </a>
+        <div class="nav-mobile-tools-row">
+          <button type="button" class="nav-mobile-tool-btn" id="mobile-theme-toggle">
+            <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+            <span data-ar="تبديل المظهر" data-en="Theme">${t('تبديل المظهر', 'Theme')}</span>
+          </button>
+          <button type="button" class="nav-mobile-tool-btn" id="mobile-settings-btn">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span data-ar="الإعدادات" data-en="Settings">${t('الإعدادات', 'Settings')}</span>
+          </button>
+        </div>
+      </div>`;
 
     // Add quick Builder CTA button into header actions if not present
     const actions = document.querySelector('.head-actions');
@@ -423,9 +466,46 @@
       syncPill();
     });
 
-    window.addEventListener('valhan:lang-change', syncPill);
-    window.addEventListener('valhan:settings-change', syncPill);
+    const mobileThemeBtn = nav.querySelector('#mobile-theme-toggle');
+    const mobileSettingsBtn = nav.querySelector('#mobile-settings-btn');
+    const syncMobileTools = () => {
+      if (!mobileThemeBtn) return;
+      const resolved = window.ValhanSettings?.resolveTheme
+        ? window.ValhanSettings.resolveTheme()
+        : (document.body.classList.contains('light') ? 'light' : 'dark');
+      const icon = mobileThemeBtn.querySelector('i');
+      const label = mobileThemeBtn.querySelector('span');
+      if (icon) icon.className = `fa-solid ${resolved === 'light' ? 'fa-moon' : 'fa-sun'}`;
+      if (label) {
+        label.textContent = resolved === 'light' ? t('الوضع الداكن', 'Dark Mode') : t('الوضع الفاتح', 'Light Mode');
+      }
+    };
+
+    mobileThemeBtn?.addEventListener('click', () => {
+      if (window.ValhanSettings) {
+        const currentTheme = window.ValhanSettings.resolveTheme();
+        window.ValhanSettings.set({ appearance: currentTheme === 'light' ? 'dark' : 'light' });
+      } else {
+        document.getElementById('theme-toggle')?.click();
+      }
+      syncMobileTools();
+    });
+
+    mobileSettingsBtn?.addEventListener('click', () => {
+      closeMobileMenu();
+      window.ValhanSettings?.open?.();
+    });
+
+    window.addEventListener('valhan:lang-change', () => {
+      syncPill();
+      syncMobileTools();
+    });
+    window.addEventListener('valhan:settings-change', () => {
+      syncPill();
+      syncMobileTools();
+    });
     document.fonts?.ready?.then(syncPill).catch(() => {});
+    syncMobileTools();
     syncPill();
   }
 

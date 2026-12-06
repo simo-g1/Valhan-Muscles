@@ -9,7 +9,7 @@
     "start": "node server.js",
     "build": "node -e \"import('fs').then(fs => fs.accessSync('index.html'))\"",
     "test": "node --test",
-    "lint": "node --check server.js && node --check server/assistant-core.js && node --check server/assistant-core.test.js && node --check js/init-head.js && node --check js/features/assistant-loader.js && node --check js/features/assistant.js && node --check workers/assistant.js && node --check workers/assistant.test.js"
+    "lint": "node --check server.js && node --check server/assistant-core.js && node --check server/assistant-core.test.js && node --check js/init-head.js && node --check js/main.js && node --check js/articles.js && node --check js/features/page-interactions.js && node --check js/data/help-center.js && node --check js/features/help-center.js && node --check js/data/whats-new.js && node --check js/features/whats-new.js && node --check js/features/calorie-equations.js && node --check js/features/calorie-equations.test.js && node --check js/features/nutrition.js && node --check js/features/assistant-loader.js && node --check js/features/assistant.js && node --check js/features/assistant/knowledge.js && node --check js/features/assistant/chat.js && node --check js/features/assistant/guide.js && node --check js/features/assistant-knowledge.test.js && node --check workers/assistant.js && node --check workers/assistant.test.js"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

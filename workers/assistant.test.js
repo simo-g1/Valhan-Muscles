@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './assistant.js';
 
-const responseText = JSON.stringify({ reply: 'Fixture reply', actions: ['builder', 'not-allowed'] });
+const responseText = JSON.stringify({ reply: 'Fixture reply', actions: ['builder', 'updates', 'help', 'not-allowed'] });
 
 async function callWorker(env) {
   const request = new Request('https://worker.test/api/assistant', {
@@ -38,7 +38,7 @@ test('Worker prefers VALHAN_GEMINI_KEY and filters generated navigation actions'
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(sentKey, 'fixture-primary');
-    assert.deepEqual(data, { reply: 'Fixture reply', actions: ['builder'] });
+    assert.deepEqual(data, { reply: 'Fixture reply', actions: ['builder', 'updates', 'help'] });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -102,7 +102,7 @@ test('Worker retries one transient upstream failure and then returns the model r
     const response = await callWorker({ VALHAN_GEMINI_KEY: 'fixture-primary' });
     assert.equal(response.status, 200);
     assert.equal(calls, 2);
-    assert.deepEqual(await response.json(), { reply: 'Fixture reply', actions: ['builder'] });
+    assert.deepEqual(await response.json(), { reply: 'Fixture reply', actions: ['builder', 'updates', 'help'] });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -184,6 +184,15 @@ test('Worker preserves safe upstream diagnostics, respects long Retry-After, and
     const malformed = await callWorker({ VALHAN_GEMINI_KEY: 'fixture-primary' });
     assert.equal(malformed.status, 502);
     assert.equal((await malformed.json()).errorCode, 'MALFORMED_RESPONSE');
+
+    const extendedText = JSON.stringify({
+      reply: 'Equations & coaching',
+      actions: ['equations', 'coach', 'team', 'developer', 'javascript:alert(1)']
+    });
+    globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: extendedText }] } }] }), { status: 200 });
+    const extended = await callWorker({ VALHAN_GEMINI_KEY: 'fixture-primary' });
+    assert.equal(extended.status, 200);
+    assert.deepEqual(await extended.json(), { reply: 'Equations & coaching', actions: ['equations', 'coach', 'team'] });
   } finally {
     globalThis.fetch = originalFetch;
   }

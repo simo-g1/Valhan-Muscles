@@ -20,3 +20,40 @@
 .vc-wide { grid-column:1 / -1; }
 .vc-panel-head > * { min-width:0; }
 @media(max-width:800px){.vc-layout{grid-template-columns:minmax(0,1fr)}.vc-wide{grid-column:1}}
+
+/* Calorie Equation Selector & Equations Guide */
+.ve-calc-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ve-calc-toolbar-meta{display:grid;gap:3px;min-width:0}
+.ve-calc-toolbar-meta strong{font-size:.92rem;color:var(--text)}
+.ve-calc-toolbar-meta small{font-size:.8rem;color:var(--muted)}
+.ve-eq-selector{margin:16px 0}
+.ve-eq-selector-label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.9rem;font-weight:700;color:var(--text)}
+.ve-eq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ve-eq-option{position:relative;display:flex;flex-direction:column;gap:6px;min-height:44px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:border-color .18s ease,background-color .18s ease,transform .18s ease}
+.ve-eq-option:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ve-eq-option input[type="radio"]{position:absolute;opacity:0;pointer-events:none}
+.ve-eq-option.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent)}
+.ve-eq-option-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ve-eq-option-title{font-weight:800;font-size:.95rem;color:var(--text);line-height:1.3}
+.ve-eq-option-desc{font-size:.8rem;line-height:1.55;color:var(--muted);margin:0}
+.ve-eq-badge{display:inline-flex;align-items:center;width:fit-content;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:.72rem;font-weight:700}
+.ve-eq-badge.is-primary{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-hover)}
+.ve-bf-field[hidden]{display:none}
+.ve-bf-field small{font-size:.77rem;color:var(--muted);line-height:1.45}
+.vc-stat-row strong,.ve-compare-table td,.ve-formula-box{font-variant-numeric:tabular-nums}
+.ve-result-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ve-cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ve-eq-detail-card{display:flex;flex-direction:column;gap:14px}
+.ve-eq-detail-card.is-recommended{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ve-card-title{margin:8px 0 0;font-size:1.28rem}
+.ve-formula-box{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.65;color:var(--text);display:grid;gap:6px;overflow-x:auto}
+.ve-points{margin:0;padding-inline-start:18px;display:grid;gap:7px;font-size:.88rem;color:var(--muted);line-height:1.6}
+.ve-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.ve-compare-table{width:100%;border-collapse:collapse;min-width:640px;text-align:start}
+.ve-compare-table th,.ve-compare-table td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.9rem;line-height:1.6}
+.ve-compare-table thead th{background:var(--surface);color:var(--text);font-weight:800;font-size:.86rem}
+.ve-compare-table tbody tr:last-child td{border-bottom:0}
+.ve-table-tag{display:inline-flex;margin-inline-start:8px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-hover);font-size:.72rem;font-weight:700}
+@media(max-width:960px){.ve-eq-grid,.ve-cards-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.ve-calc-toolbar{flex-direction:column;align-items:flex-start}}
+

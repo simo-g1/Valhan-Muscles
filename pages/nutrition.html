@@ -64,6 +64,10 @@
             <i class="fa-solid fa-bolt" aria-hidden="true"></i>
             <span data-ar="حاسبة الطاقة (14+)" data-en="Energy Calculator (14+)">حاسبة الطاقة (14+)</span>
           </a>
+          <a class="btn btn-outline btn-sm" href="calorie-equations.html">
+            <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+            <span data-ar="تعرّف على المعادلات" data-en="Learn About All Equations">تعرّف على المعادلات</span>
+          </a>
           <a class="btn btn-outline btn-sm" href="#nutrition-education">
             <i class="fa-solid fa-apple-whole" aria-hidden="true"></i>
             <span data-ar="التثقيف الغذائي" data-en="Nutrition Education">التثقيف الغذائي</span>
@@ -105,12 +109,33 @@
               </p>
             </div>
 
+            <div class="ve-calc-toolbar">
+              <div class="ve-calc-toolbar-meta">
+                <strong data-ar="اختر المعادلة المناسبة لبياناتك" data-en="Choose Your Calculation Equation">اختر المعادلة المناسبة لبياناتك</strong>
+                <small data-ar="يدعم الموقع 3 معادلات موثوقة: Mifflin–St Jeor (الافتراضية) وHarris–Benedict المُحدّثة وKatch–McArdle."
+                  data-en="Supports 3 verified formulas: Mifflin–St Jeor (Default), Revised Harris–Benedict, and Katch–McArdle.">
+                  يدعم الموقع 3 معادلات موثوقة: Mifflin–St Jeor (الافتراضية) وHarris–Benedict المُحدّثة وKatch–McArdle.
+                </small>
+              </div>
+              <a class="btn btn-outline btn-sm" href="calorie-equations.html">
+                <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                <span data-ar="تعرّف على جميع المعادلات" data-en="Learn About All Equations">تعرّف على جميع المعادلات</span>
+              </a>
+            </div>
+
+            <div class="ve-eq-selector">
+              <div class="ve-eq-selector-label">
+                <span id="equation-group-label" data-ar="معادلة الحساب (BMR)" data-en="Estimation Equation (BMR)">معادلة الحساب (BMR)</span>
+              </div>
+              <div id="energy-equation-options" class="ve-eq-grid" role="radiogroup" aria-labelledby="equation-group-label"></div>
+            </div>
+
             <form id="energy-form" class="vc-form">
               <label>
                 <span data-ar="العمر (14+)" data-en="Age (14+)">العمر (14+)</span>
                 <input id="energy-age" type="number" min="14" max="100" required placeholder="16">
               </label>
-              <label>
+              <label id="energy-sex-wrap">
                 <span data-ar="الجنس المستخدم في المعادلة" data-en="Equation sex input">الجنس المستخدم في المعادلة</span>
                 <select id="energy-sex">
                   <option value="male">ذكر</option>
@@ -124,6 +149,14 @@
               <label>
                 <span data-ar="الطول (سم)" data-en="Height (cm)">الطول (سم)</span>
                 <input id="energy-height" type="number" min="120" max="230" step="0.1" required placeholder="172">
+              </label>
+              <label id="energy-bodyfat-wrap" class="ve-bf-field vc-full" hidden>
+                <span data-ar="نسبة دهون الجسم % (مطلوبة لمعادلة Katch–McArdle)" data-en="Body Fat % (Required for Katch–McArdle)">نسبة دهون الجسم % (مطلوبة لمعادلة Katch–McArdle)</span>
+                <input id="energy-bodyfat" type="number" min="3" max="70" step="0.1" placeholder="18">
+                <small data-ar="تُستخدم لحساب الكتلة الخالية من الدهون (LBM = الوزن × (1 − نسبة الدهون ÷ 100)). إذا لم تكن تعرف نسبتك بدقة، يمكنك اختيار Mifflin–St Jeor."
+                  data-en="Used to calculate Lean Body Mass (LBM = weight × (1 − BF% ÷ 100)). If you don't know your body fat %, Mifflin–St Jeor is recommended.">
+                  تُستخدم لحساب الكتلة الخالية من الدهون (LBM = الوزن × (1 − نسبة الدهون ÷ 100)). إذا لم تكن تعرف نسبتك بدقة، يمكنك اختيار Mifflin–St Jeor.
+                </small>
               </label>
               <label class="vc-full">
                 <span data-ar="مستوى النشاط" data-en="Activity level">مستوى النشاط</span>
@@ -140,9 +173,9 @@
 
             <div id="energy-result" class="vc-notice" hidden aria-live="polite"></div>
 
-            <details style="margin-top:16px;">
-              <summary data-ar="كيف تعمل معادلة التقدير؟" data-en="How does the estimation equation work?">كيف تعمل معادلة التقدير؟</summary>
-              <p data-ar="تُقدّر معادلة Mifflin–St Jeor الطاقة الأساسية في الراحة اعتمادًا على العمر والطول والوزن، ثم يُضرب الناتج في معامل النشاط للحصول على تقدير تقريبي للإنفاق اليومي. تبقى هذه النتائج مرجعية تعليمية وتختلف الاستجابة الفعلية من شخص لآخر."
+            <details id="energy-equation-details" style="margin-top:16px;">
+              <summary data-ar="كيف تعمل معادلة التقدير المختارة؟" data-en="How does the selected estimation equation work?">كيف تعمل معادلة التقدير المختارة؟</summary>
+              <p id="energy-equation-note" data-ar="تُقدّر معادلة Mifflin–St Jeor الطاقة الأساسية في الراحة اعتمادًا على العمر والطول والوزن، ثم يُضرب الناتج في معامل النشاط للحصول على تقدير تقريبي للإنفاق اليومي. تبقى هذه النتائج مرجعية تعليمية وتختلف الاستجابة الفعلية من شخص لآخر."
                 data-en="The Mifflin–St Jeor equation estimates resting energy from age, height, weight, and sex, then multiplies by an activity factor to approximate daily expenditure. Individual variation always applies.">
                 تُقدّر معادلة Mifflin–St Jeor الطاقة الأساسية في الراحة اعتمادًا على العمر والطول والوزن، ثم يُضرب الناتج في معامل النشاط للحصول على تقدير تقريبي للإنفاق اليومي. تبقى هذه النتائج مرجعية تعليمية وتختلف الاستجابة الفعلية من شخص لآخر.
               </p>
@@ -217,6 +250,7 @@
   <script src="../js/articles-data.js" defer></script>
   <script src="../js/data/exercises.js" defer></script>
   <script src="../js/features/saved-content.js" defer></script>
+  <script src="../js/features/calorie-equations.js" defer></script>
   <script src="../js/features/nutrition.js" defer></script>
   <script src="../js/features/page-interactions.js" defer></script>
 </body>

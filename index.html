@@ -260,7 +260,47 @@
               التحسينات، الأدوات، والمحتوى المضاف في VALHAN MUSCLES.</span></p>
         </div>
         <div class="wn-filters" id="whats-new-filters" role="group" aria-label="Filter updates"></div>
-        <div class="grid wn-grid" id="whats-new-feed"></div>
+        <div class="grid wn-grid" id="whats-new-feed" data-limit="6"></div>
+        <div class="wn-more-wrap">
+          <a class="btn btn-outline" href="./pages/updates.html">
+            <span data-ar="عرض جميع التحديثات" data-en="View All Updates">عرض جميع التحديثات</span>
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Help Center Preview Section -->
+    <section class="section" id="help-center-preview" style="border-top: 1px solid var(--line);">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">HELP CENTER</span>
+          <h2 class="section-title"><span data-ar="مركز المساعدة والشروحات" data-en="Help Center &amp; Guides">مركز المساعدة والشروحات</span></h2>
+          <p class="muted"><span data-ar="شروحات سريعة لأهم أدوات المنصة وإجابات موثقة لأكثر الأسئلة شيوعاً."
+              data-en="Quick walkthroughs of key platform tools and verified answers to common questions.">شروحات سريعة لأهم أدوات المنصة وإجابات موثقة لأكثر الأسئلة شيوعاً.</span></p>
+        </div>
+        <div class="help-preview-grid">
+          <div class="help-preview-col">
+            <h3 class="help-subhead">
+              <i class="fa-solid fa-film" aria-hidden="true"></i>
+              <span data-ar="شروحات مميزة" data-en="Featured Tutorials">شروحات مميزة</span>
+            </h3>
+            <div class="help-tutorials-grid is-preview" id="help-tutorials-grid" data-limit="2"></div>
+          </div>
+          <div class="help-preview-col">
+            <h3 class="help-subhead">
+              <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+              <span data-ar="أسئلة شائعة" data-en="Popular Questions">أسئلة شائعة</span>
+            </h3>
+            <div class="faq-list" id="help-faq-list" data-limit="3"></div>
+          </div>
+        </div>
+        <div class="wn-more-wrap">
+          <a class="btn btn-primary" href="./pages/help.html">
+            <span data-ar="اعرف المزيد" data-en="Learn More">اعرف المزيد</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -316,6 +356,8 @@
             <li><a href="./pages/exercises.html" data-ar="التمارين" data-en="Exercises">التمارين</a></li>
             <li><a href="./pages/anatomy.html" data-ar="تشريح العضلات" data-en="Anatomy">تشريح العضلات</a></li>
             <li><a href="./pages/academy.html" data-ar="الأكاديمية" data-en="Academy">الأكاديمية</a></li>
+            <li><a href="./pages/updates.html" data-ar="سجل التحديثات" data-en="Site Updates">سجل التحديثات</a></li>
+            <li><a href="./pages/help.html" data-ar="مركز المساعدة" data-en="Help Center">مركز المساعدة</a></li>
             <li><a href="./pages/nutrition.html" data-ar="السعرات والتغذية" data-en="Calories &amp; Nutrition">السعرات والتغذية</a></li>
             <li><a href="./pages/dashboard.html" data-ar="لوحة التدريب" data-en="Dashboard">لوحة التدريب</a></li>
             <li><a href="./pages/our-team.html" data-ar="فريق العمل" data-en="Our Team">فريق العمل</a></li>
@@ -351,6 +393,8 @@
   <script src="./js/data/exercises.js" defer></script>
   <script src="./js/data/whats-new.js" defer></script>
   <script src="./js/features/whats-new.js" defer></script>
+  <script src="./js/data/help-center.js" defer></script>
+  <script src="./js/features/help-center.js" defer></script>
   <script src="./js/features/saved-content.js" defer></script>
   <script src="./js/features/page-interactions.js" defer></script>
 </body>
